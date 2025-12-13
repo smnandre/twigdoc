@@ -17,7 +17,7 @@ By participating you agree to be respectful, constructive, and inclusive. If you
    ```bash
    composer install
    ```
-3. **Read** [`README.md`](README.md) for an overview of architecture, CLI usage, and validation workflow.
+3. **Read** [`README.md`](../README.md) for an overview of architecture, CLI usage, and validation workflow.
 4. **Skim** [`TESTING.md`](TESTING.md) to understand the checks expected in CI.
 
 ---

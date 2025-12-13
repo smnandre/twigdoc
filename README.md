@@ -167,5 +167,5 @@ Contributions, bug reports, and RFCs are welcome! Please:
 
 ## License
 
-[Twig Metrics](https://github.com/smnandre/twigdoc) is licensed under the MIT
+[TwigDoc](https://github.com/smnandre/twigdoc) is licensed under the MIT
 License. See the [LICENSE](./LICENSE) file for details.
