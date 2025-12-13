@@ -71,7 +71,6 @@ final class NodeVisitorTest extends TestCase
         $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);
 
         $property = new \ReflectionProperty(Node::class, 'sourceContext');
-        $property->setAccessible(true);
         $property->setValue($moduleNode, null);
 
         $result = $this->visitor->enterNode($moduleNode, $this->env);

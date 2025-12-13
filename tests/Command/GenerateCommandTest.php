@@ -202,10 +202,17 @@ final class GenerateCommandTest extends TestCase
         $data = $data;
         $this->assertGreaterThan(0, count($data));
 
-        $first = $data[0];
-        $this->assertTrue(array_is_list($first['variables']));
-        $this->assertGreaterThan(0, count($first['variables']));
-        $this->assertSame('username', $first['variables'][0]['name']);
+        $this->assertTrue(array_is_list($data));
+        $this->assertGreaterThan(0, count($data));
+
+        $example = array_values(array_filter(
+            $data,
+            static fn (array $item): bool => 'example.twig' === $item['path']
+        ));
+        $this->assertCount(1, $example);
+        $this->assertTrue(array_is_list($example[0]['variables']));
+        $this->assertGreaterThan(0, count($example[0]['variables']));
+        $this->assertSame('username', $example[0]['variables'][0]['name']);
 
         $detail = array_values(array_filter(
             $data,
@@ -455,7 +462,6 @@ final class GenerateCommandTest extends TestCase
         $command = new GenerateCommand();
         $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('findTemplates');
-        $method->setAccessible(true);
 
         $result = $method->invoke($command, __DIR__.'/../fixtures/templates');
         $this->assertIsArray($result);
@@ -495,7 +501,6 @@ final class GenerateCommandTest extends TestCase
         $command = new GenerateCommand();
         $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('findTemplates');
-        $method->setAccessible(true);
 
         /** @var array<int, string> $result */
         $result = $method->invoke($command, $dir);
@@ -510,7 +515,6 @@ final class GenerateCommandTest extends TestCase
         $command = new GenerateCommand();
         $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('containsHiddenSegment');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($command, 'dir//file.twig'));
         $this->assertTrue($method->invoke($command, 'dir/.hidden/file.twig'));
@@ -531,7 +535,6 @@ final class GenerateCommandTest extends TestCase
         $command = new GenerateCommand();
         $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('generateMarkdown');
-        $method->setAccessible(true);
 
         $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
         $method->invoke($command, $definitions, $outputDir, $io);
