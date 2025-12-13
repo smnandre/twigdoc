@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Command;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -15,7 +24,7 @@ use TwigDoc\Command\ShowCommand;
 final class ShowCommandTest extends TestCase
 {
     #[Test]
-    public function it_shows_documentation_for_template(): void
+    public function itShowsDocumentationForTemplate(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'twig');
         file_put_contents(
@@ -55,7 +64,7 @@ TWIG
     }
 
     #[Test]
-    public function it_warns_when_no_documentation_found(): void
+    public function itWarnsWhenNoDocumentationFound(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'twig');
         file_put_contents($tempFile, '<h1>No documentation</h1>');
@@ -75,7 +84,7 @@ TWIG
     }
 
     #[Test]
-    public function it_fails_when_template_not_found(): void
+    public function itFailsWhenTemplateNotFound(): void
     {
         $command = new ShowCommand();
         $tester = new CommandTester($command);
@@ -90,7 +99,7 @@ TWIG
     }
 
     #[Test]
-    public function it_shows_template_without_description(): void
+    public function itShowsTemplateWithoutDescription(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'twig');
         file_put_contents(
@@ -114,7 +123,7 @@ TWIG
     }
 
     #[Test]
-    public function it_shows_template_with_no_variables(): void
+    public function itShowsTemplateWithNoVariables(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'twig');
         file_put_contents(
@@ -138,7 +147,7 @@ TWIG
     }
 
     #[Test]
-    public function it_shows_array_types(): void
+    public function itShowsArrayTypes(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'twig');
         file_put_contents(

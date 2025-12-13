@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Twig;
 
 use Twig\Environment;
@@ -23,12 +32,12 @@ final class NodeVisitor implements NodeVisitorInterface
     {
         if ($node instanceof ModuleNode) {
             $source = $node->getSourceContext();
-            if ($source === null) {
+            if (null === $source) {
                 return $node;
             }
             $definition = $this->parser->parse($source->getCode(), $source->getName());
 
-            if ($definition !== null) {
+            if (null !== $definition) {
                 // Store the definition in the node for later processing
                 $node->setAttribute('twigdoc_definition', $definition);
                 $node->setAttribute('twigdoc_template_name', $source->getName());

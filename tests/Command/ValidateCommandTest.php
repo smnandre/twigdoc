@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Command;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -18,9 +27,9 @@ final class ValidateCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->tempDir = sys_get_temp_dir() . '/twigdoc_validate_test_' . uniqid();
+        $this->tempDir = sys_get_temp_dir().'/twigdoc_validate_test_'.uniqid();
         mkdir($this->tempDir);
-        mkdir($this->tempDir . '/templates');
+        mkdir($this->tempDir.'/templates');
     }
 
     protected function tearDown(): void
@@ -29,14 +38,14 @@ final class ValidateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_succeeds_when_all_templates_are_documented(): void
+    public function itSucceedsWhenAllTemplatesAreDocumented(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/user.twig',
+            $this->tempDir.'/templates/user.twig',
             '{# @var string $name #}<h1>{{ name }}</h1>'
         );
         file_put_contents(
-            $this->tempDir . '/templates/product.twig',
+            $this->tempDir.'/templates/product.twig',
             '{# @var int $id #}<p>{{ id }}</p>'
         );
 
@@ -44,7 +53,7 @@ final class ValidateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
+            'templates' => $this->tempDir.'/templates',
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
@@ -54,18 +63,18 @@ final class ValidateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_fails_when_templates_are_undocumented(): void
+    public function itFailsWhenTemplatesAreUndocumented(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/documented.twig',
+            $this->tempDir.'/templates/documented.twig',
             '{# @var string $name #}<h1>{{ name }}</h1>'
         );
         file_put_contents(
-            $this->tempDir . '/templates/undocumented.twig',
+            $this->tempDir.'/templates/undocumented.twig',
             '<h1>No docs</h1>'
         );
         file_put_contents(
-            $this->tempDir . '/templates/another_undocumented.twig',
+            $this->tempDir.'/templates/another_undocumented.twig',
             '<p>Also no docs</p>'
         );
 
@@ -73,7 +82,7 @@ final class ValidateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
+            'templates' => $this->tempDir.'/templates',
         ]);
 
         $this->assertSame(Command::FAILURE, $exitCode);
@@ -84,7 +93,7 @@ final class ValidateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_fails_when_templates_directory_not_found(): void
+    public function itFailsWhenTemplatesDirectoryNotFound(): void
     {
         $command = new ValidateCommand();
         $tester = new CommandTester($command);
@@ -99,13 +108,13 @@ final class ValidateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_warns_when_no_templates_found(): void
+    public function itWarnsWhenNoTemplatesFound(): void
     {
         $command = new ValidateCommand();
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
+            'templates' => $this->tempDir.'/templates',
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
@@ -114,17 +123,17 @@ final class ValidateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_handles_nested_template_directories(): void
+    public function itHandlesNestedTemplateDirectories(): void
     {
-        mkdir($this->tempDir . '/templates/admin');
-        mkdir($this->tempDir . '/templates/user');
+        mkdir($this->tempDir.'/templates/admin');
+        mkdir($this->tempDir.'/templates/user');
 
         file_put_contents(
-            $this->tempDir . '/templates/admin/dashboard.twig',
+            $this->tempDir.'/templates/admin/dashboard.twig',
             '{# @var string $title #}<h1>{{ title }}</h1>'
         );
         file_put_contents(
-            $this->tempDir . '/templates/user/profile.twig',
+            $this->tempDir.'/templates/user/profile.twig',
             '<h1>No docs</h1>'
         );
 
@@ -132,7 +141,7 @@ final class ValidateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
+            'templates' => $this->tempDir.'/templates',
         ]);
 
         $this->assertSame(Command::FAILURE, $exitCode);
@@ -142,15 +151,15 @@ final class ValidateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_uses_default_templates_path(): void
+    public function itUsesDefaultTemplatesPath(): void
     {
-        $defaultTemplatesDir = getcwd() . '/templates';
+        $defaultTemplatesDir = getcwd().'/templates';
         if (!is_dir($defaultTemplatesDir)) {
             mkdir($defaultTemplatesDir);
         }
 
         file_put_contents(
-            $defaultTemplatesDir . '/test.twig',
+            $defaultTemplatesDir.'/test.twig',
             '{# @var string $x #}<p>{{ x }}</p>'
         );
 
@@ -162,10 +171,10 @@ final class ValidateCommandTest extends TestCase
         $this->assertSame(Command::SUCCESS, $exitCode);
 
         // Cleanup
-        if (file_exists($defaultTemplatesDir . '/test.twig')) {
-            unlink($defaultTemplatesDir . '/test.twig');
+        if (file_exists($defaultTemplatesDir.'/test.twig')) {
+            unlink($defaultTemplatesDir.'/test.twig');
         }
-        if (is_dir($defaultTemplatesDir) && count(scandir($defaultTemplatesDir)) === 2) {
+        if (is_dir($defaultTemplatesDir) && 2 === count(scandir($defaultTemplatesDir))) {
             rmdir($defaultTemplatesDir);
         }
     }
@@ -178,7 +187,7 @@ final class ValidateCommandTest extends TestCase
 
         $files = array_diff(scandir($dir), ['.', '..']);
         foreach ($files as $file) {
-            $path = $dir . '/' . $file;
+            $path = $dir.'/'.$file;
             is_dir($path) ? $this->removeDirectory($path) : unlink($path);
         }
         rmdir($dir);

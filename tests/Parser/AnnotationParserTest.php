@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Parser;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -20,7 +29,7 @@ final class AnnotationParserTest extends TestCase
     }
 
     #[Test]
-    public function it_parses_simple_var_annotation(): void
+    public function itParsesSimpleVarAnnotation(): void
     {
         $source = <<<'TWIG'
 {# @var string $username #}
@@ -40,7 +49,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_optional_variable(): void
+    public function itParsesOptionalVariable(): void
     {
         $source = <<<'TWIG'
 {# @var ?string $username #}
@@ -56,7 +65,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_variable_with_description(): void
+    public function itParsesVariableWithDescription(): void
     {
         $source = <<<'TWIG'
 {# @var string $username The user's display name #}
@@ -71,7 +80,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_multiple_variables(): void
+    public function itParsesMultipleVariables(): void
     {
         $source = <<<'TWIG'
 {#
@@ -92,7 +101,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_returns_null_for_template_without_annotations(): void
+    public function itReturnsNullForTemplateWithoutAnnotations(): void
     {
         $source = '<h1>Hello World</h1>';
 
@@ -102,7 +111,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_array_types(): void
+    public function itParsesArrayTypes(): void
     {
         $source = <<<'TWIG'
 {# @var Product[] $products #}
@@ -119,7 +128,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_block_description(): void
+    public function itParsesBlockDescription(): void
     {
         $source = <<<'TWIG'
 {# @block User profile template #}
@@ -134,7 +143,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_handles_multiple_comments(): void
+    public function itHandlesMultipleComments(): void
     {
         $source = <<<'TWIG'
 {# First comment #}
@@ -153,7 +162,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_stores_path_in_definition(): void
+    public function itStoresPathInDefinition(): void
     {
         $source = '{# @var string $x #}<p>{{ x }}</p>';
 
@@ -164,7 +173,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_uses_empty_path_by_default(): void
+    public function itUsesEmptyPathByDefault(): void
     {
         $source = '{# @var string $x #}<p>{{ x }}</p>';
 
@@ -175,7 +184,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_nullable_complex_types(): void
+    public function itParsesNullableComplexTypes(): void
     {
         $source = '{# @var ?Product[] $products #}<p>test</p>';
 
@@ -188,7 +197,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_handles_variables_without_description(): void
+    public function itHandlesVariablesWithoutDescription(): void
     {
         $source = '{# @var string $name #}<p>{{ name }}</p>';
 
@@ -196,11 +205,11 @@ TWIG;
 
         $this->assertNotNull($definition);
         $variable = $definition->variables['name'];
-        $this->assertTrue($variable->description === null || $variable->description === '');
+        $this->assertTrue(null === $variable->description || '' === $variable->description);
     }
 
     #[Test]
-    public function it_returns_null_when_only_non_documentation_comments_exist(): void
+    public function itReturnsNullWhenOnlyNonDocumentationCommentsExist(): void
     {
         $source = <<<'TWIG'
 {# This is just a comment #}
@@ -214,7 +223,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_class_types(): void
+    public function itParsesClassTypes(): void
     {
         $source = '{# @var User $user #}<h1>{{ user.name }}</h1>';
 
@@ -227,7 +236,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_fully_qualified_class_names(): void
+    public function itParsesFullyQualifiedClassNames(): void
     {
         $source = '{# @var App\\Entity\\User $user #}<h1>{{ user.name }}</h1>';
 
@@ -239,7 +248,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_preserves_variable_order(): void
+    public function itPreservesVariableOrder(): void
     {
         $source = <<<'TWIG'
 {#
@@ -258,7 +267,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_handles_mixed_required_and_optional_variables(): void
+    public function itHandlesMixedRequiredAndOptionalVariables(): void
     {
         $source = <<<'TWIG'
 {#
@@ -278,7 +287,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_handles_long_descriptions_with_special_characters(): void
+    public function itHandlesLongDescriptionsWithSpecialCharacters(): void
     {
         $source = "{# @var string \$name User's full name (first & last) #}<p>test</p>";
 
@@ -290,7 +299,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_parses_block_and_variables_in_same_comment(): void
+    public function itParsesBlockAndVariablesInSameComment(): void
     {
         $source = <<<'TWIG'
 {#
@@ -311,7 +320,7 @@ TWIG;
     }
 
     #[Test]
-    public function it_returns_definition_with_only_block_annotation(): void
+    public function itReturnsDefinitionWithOnlyBlockAnnotation(): void
     {
         $source = '{# @block Simple template #}<h1>Hello</h1>';
 

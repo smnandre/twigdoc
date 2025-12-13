@@ -2,9 +2,17 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Validator;
 
-use RuntimeException;
 use TwigDoc\Parser\TemplateDefinition;
 use TwigDoc\Parser\Variable;
 
@@ -30,14 +38,7 @@ final class RuntimeValidator
 
         // Check if required variable is missing
         if ($variable->required && !$exists) {
-            throw new RuntimeException(
-                sprintf(
-                    'Required variable "$%s" (type: %s) is missing in template "%s"',
-                    $name,
-                    $variable->type,
-                    $templatePath
-                )
-            );
+            throw new \RuntimeException(sprintf('Required variable "$%s" (type: %s) is missing in template "%s"', $name, $variable->type, $templatePath));
         }
 
         // Skip validation if variable doesn't exist and is optional
@@ -48,20 +49,13 @@ final class RuntimeValidator
         $value = $context[$name];
 
         // Null is allowed for optional variables
-        if ($value === null && !$variable->required) {
+        if (null === $value && !$variable->required) {
             return;
         }
 
         // Null is not allowed for required variables
-        if ($value === null && $variable->required) {
-            throw new RuntimeException(
-                sprintf(
-                    'Required variable "$%s" (type: %s) is null in template "%s"',
-                    $name,
-                    $variable->type,
-                    $templatePath
-                )
-            );
+        if (null === $value && $variable->required) {
+            throw new \RuntimeException(sprintf('Required variable "$%s" (type: %s) is null in template "%s"', $name, $variable->type, $templatePath));
         }
 
         // Type validation
@@ -76,15 +70,9 @@ final class RuntimeValidator
         // Handle array types like Product[]
         if (str_ends_with($type, '[]')) {
             if (!is_array($value)) {
-                throw new RuntimeException(
-                    sprintf(
-                        'Variable "$%s" should be array but got %s in template "%s"',
-                        $name,
-                        get_debug_type($value),
-                        $templatePath
-                    )
-                );
+                throw new \RuntimeException(sprintf('Variable "$%s" should be array but got %s in template "%s"', $name, get_debug_type($value), $templatePath));
             }
+
             return;
         }
 
@@ -101,15 +89,7 @@ final class RuntimeValidator
         };
 
         if (!$valid) {
-            throw new RuntimeException(
-                sprintf(
-                    'Variable "$%s" should be of type %s but got %s in template "%s"',
-                    $name,
-                    $type,
-                    get_debug_type($value),
-                    $templatePath
-                )
-            );
+            throw new \RuntimeException(sprintf('Variable "$%s" should be of type %s but got %s in template "%s"', $name, $type, get_debug_type($value), $templatePath));
         }
     }
 

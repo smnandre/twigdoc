@@ -2,12 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Validator;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 use TwigDoc\Parser\TemplateDefinition;
 use TwigDoc\Parser\Variable;
 use TwigDoc\Validator\RuntimeValidator;
@@ -23,21 +31,21 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_required_variable_exists(): void
+    public function itValidatesRequiredVariableExists(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
             ['username' => new Variable('username', 'string', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Required variable "$username"');
 
         $this->validator->validate($definition, []);
     }
 
     #[Test]
-    public function it_allows_optional_variable_to_be_missing(): void
+    public function itAllowsOptionalVariableToBeMissing(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -49,21 +57,21 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_string_type(): void
+    public function itValidatesStringType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
             ['username' => new Variable('username', 'string', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('should be of type string but got int');
 
         $this->validator->validate($definition, ['username' => 123]);
     }
 
     #[Test]
-    public function it_validates_int_type(): void
+    public function itValidatesIntType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -75,7 +83,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_array_type(): void
+    public function itValidatesArrayType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -87,7 +95,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_array_notation(): void
+    public function itValidatesArrayNotation(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -99,21 +107,21 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_non_array_for_array_type(): void
+    public function itRejectsNonArrayForArrayType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
             ['products' => new Variable('products', 'Product[]', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('should be array but got string');
 
         $this->validator->validate($definition, ['products' => 'not an array']);
     }
 
     #[Test]
-    public function it_allows_null_for_optional_variables(): void
+    public function itAllowsNullForOptionalVariables(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -125,21 +133,21 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_null_for_required_variables(): void
+    public function itRejectsNullForRequiredVariables(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
             ['username' => new Variable('username', 'string', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Required variable "$username" (type: string) is null');
 
         $this->validator->validate($definition, ['username' => null]);
     }
 
     #[Test]
-    public function it_validates_bool_type(): void
+    public function itValidatesBoolType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -151,7 +159,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_float_type(): void
+    public function itValidatesFloatType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -163,7 +171,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_object_type(): void
+    public function itValidatesObjectType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -175,7 +183,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_mixed_type(): void
+    public function itValidatesMixedType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -187,7 +195,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_class_instance(): void
+    public function itValidatesClassInstance(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -195,39 +203,39 @@ final class RuntimeValidatorTest extends TestCase
         );
 
         $this->expectNotToPerformAssertions();
-        $this->validator->validate($definition, ['exception' => new RuntimeException()]);
+        $this->validator->validate($definition, ['exception' => new \RuntimeException()]);
     }
 
     #[Test]
-    public function it_rejects_wrong_class_instance(): void
+    public function itRejectsWrongClassInstance(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
             ['exception' => new Variable('exception', 'RuntimeException', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('should be of type RuntimeException but got stdClass');
 
         $this->validator->validate($definition, ['exception' => new \stdClass()]);
     }
 
     #[Test]
-    public function it_includes_template_path_in_error_messages(): void
+    public function itIncludesTemplatePathInErrorMessages(): void
     {
         $definition = new TemplateDefinition(
             'templates/user/profile.twig',
             ['name' => new Variable('name', 'string', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('in template "templates/user/profile.twig"');
 
         $this->validator->validate($definition, []);
     }
 
     #[Test]
-    public function it_validates_multiple_variables(): void
+    public function itValidatesMultipleVariables(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -247,7 +255,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_fails_on_first_invalid_variable(): void
+    public function itFailsOnFirstInvalidVariable(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -257,7 +265,7 @@ final class RuntimeValidatorTest extends TestCase
             ]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('should be of type string but got int');
 
         $this->validator->validate($definition, [
@@ -267,7 +275,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_with_extra_context_variables(): void
+    public function itValidatesWithExtraContextVariables(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -283,7 +291,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_boolean_type_alias(): void
+    public function itValidatesBooleanTypeAlias(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -295,7 +303,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_integer_type_alias(): void
+    public function itValidatesIntegerTypeAlias(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -307,7 +315,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_double_type_alias(): void
+    public function itValidatesDoubleTypeAlias(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -319,7 +327,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_interface_type(): void
+    public function itValidatesInterfaceType(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -331,7 +339,7 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_handles_unknown_class_type_gracefully(): void
+    public function itHandlesUnknownClassTypeGracefully(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
@@ -344,21 +352,21 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_non_object_for_unknown_class(): void
+    public function itRejectsNonObjectForUnknownClass(): void
     {
         $definition = new TemplateDefinition(
             'test.twig',
             ['unknown' => new Variable('unknown', 'NonExistentClass', true)]
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('should be of type NonExistentClass but got string');
 
         $this->validator->validate($definition, ['unknown' => 'not an object']);
     }
 
     #[Test]
-    public function it_validates_empty_definition(): void
+    public function itValidatesEmptyDefinition(): void
     {
         $definition = new TemplateDefinition('test.twig', []);
 

@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Parser;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -13,7 +22,7 @@ use TwigDoc\Parser\Variable;
 final class VariableTest extends TestCase
 {
     #[Test]
-    public function it_exposes_constructor_arguments(): void
+    public function itExposesConstructorArguments(): void
     {
         $variable = new Variable('username', 'string', false, 'The display name');
 
@@ -24,7 +33,7 @@ final class VariableTest extends TestCase
     }
 
     #[Test]
-    public function it_defaults_optional_arguments(): void
+    public function itDefaultsOptionalArguments(): void
     {
         $variable = new Variable('username', 'string');
 

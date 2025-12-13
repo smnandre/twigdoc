@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Generator;
 
 use TwigDoc\Parser\TemplateDefinition;
@@ -20,7 +29,7 @@ final class HtmlGenerator
                 'path' => $def->path,
                 'description' => $def->description,
                 'variables' => array_map(
-                    static fn(Variable $v) => [
+                    static fn (Variable $v) => [
                         'name' => $v->name,
                         'type' => $v->type,
                         'required' => $v->required,
@@ -33,10 +42,10 @@ final class HtmlGenerator
 
         // 2. Write data.js (assigning to global window object avoids CORS issues with file://)
         $json = json_encode($data, JSON_PRETTY_PRINT);
-        file_put_contents($outputDir . '/twigdoc_data.js', "window.TWIGDOC_DATA = {$json};");
+        file_put_contents($outputDir.'/twigdoc_data.js', "window.TWIGDOC_DATA = {$json};");
 
         // 3. Write index.html
-        file_put_contents($outputDir . '/index.html', $this->getHtmlTemplate());
+        file_put_contents($outputDir.'/index.html', $this->getHtmlTemplate());
     }
 
     private function getHtmlTemplate(): string

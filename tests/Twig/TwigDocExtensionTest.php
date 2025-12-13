@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Twig;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -14,7 +23,7 @@ use TwigDoc\Twig\TwigDocExtension;
 final class TwigDocExtensionTest extends TestCase
 {
     #[Test]
-    public function it_returns_node_visitors_when_validation_enabled(): void
+    public function itReturnsNodeVisitorsWhenValidationEnabled(): void
     {
         $extension = new TwigDocExtension(true);
 
@@ -25,7 +34,7 @@ final class TwigDocExtensionTest extends TestCase
     }
 
     #[Test]
-    public function it_returns_no_node_visitors_when_validation_disabled(): void
+    public function itReturnsNoNodeVisitorsWhenValidationDisabled(): void
     {
         $extension = new TwigDocExtension(false);
 
@@ -35,7 +44,7 @@ final class TwigDocExtensionTest extends TestCase
     }
 
     #[Test]
-    public function it_enables_validation_by_default(): void
+    public function itEnablesValidationByDefault(): void
     {
         $extension = new TwigDocExtension();
 

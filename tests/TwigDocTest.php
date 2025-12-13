@@ -2,20 +2,28 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use TwigDoc\TwigDoc;
 use TwigDoc\Twig\TwigDocExtension;
+use TwigDoc\TwigDoc;
 
 #[CoversClass(TwigDoc::class)]
 final class TwigDocTest extends TestCase
 {
     #[Test]
-    public function it_creates_extension_with_validation_enabled(): void
+    public function itCreatesExtensionWithValidationEnabled(): void
     {
         $extension = TwigDoc::extension(true);
 
@@ -24,7 +32,7 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_creates_extension_with_validation_disabled(): void
+    public function itCreatesExtensionWithValidationDisabled(): void
     {
         $extension = TwigDoc::extension(false);
 
@@ -33,9 +41,9 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_parses_template_file(): void
+    public function itParsesTemplateFile(): void
     {
-        $templatePath = __DIR__ . '/fixtures/templates/example.twig';
+        $templatePath = __DIR__.'/fixtures/templates/example.twig';
 
         $definition = TwigDoc::parse($templatePath);
 
@@ -48,7 +56,7 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_returns_null_for_nonexistent_file(): void
+    public function itReturnsNullForNonexistentFile(): void
     {
         $definition = TwigDoc::parse('/nonexistent/file.twig');
 
@@ -56,9 +64,9 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_validates_template_with_correct_context(): void
+    public function itValidatesTemplateWithCorrectContext(): void
     {
-        $templatePath = __DIR__ . '/fixtures/templates/example.twig';
+        $templatePath = __DIR__.'/fixtures/templates/example.twig';
 
         $this->expectNotToPerformAssertions();
         TwigDoc::validate($templatePath, [
@@ -70,11 +78,11 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_throws_exception_for_missing_required_variable(): void
+    public function itThrowsExceptionForMissingRequiredVariable(): void
     {
-        $templatePath = __DIR__ . '/fixtures/templates/example.twig';
+        $templatePath = __DIR__.'/fixtures/templates/example.twig';
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Required variable "$username"');
 
         TwigDoc::validate($templatePath, [
@@ -83,9 +91,9 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_allows_missing_optional_variables(): void
+    public function itAllowsMissingOptionalVariables(): void
     {
-        $templatePath = __DIR__ . '/fixtures/templates/example.twig';
+        $templatePath = __DIR__.'/fixtures/templates/example.twig';
 
         $this->expectNotToPerformAssertions();
         TwigDoc::validate($templatePath, [
@@ -97,7 +105,7 @@ final class TwigDocTest extends TestCase
     }
 
     #[Test]
-    public function it_does_not_validate_template_without_documentation(): void
+    public function itDoesNotValidateTemplateWithoutDocumentation(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'twig');
         file_put_contents($tempFile, '<h1>No documentation</h1>');

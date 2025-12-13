@@ -2,18 +2,26 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use TwigDoc\TwigDoc;
 
 /**
- * End-to-end functional tests that verify the entire TwigDoc workflow
+ * End-to-end functional tests that verify the entire TwigDoc workflow.
  */
 #[CoversClass(TwigDoc::class)]
 final class EndToEndTest extends TestCase
@@ -23,8 +31,8 @@ final class EndToEndTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->tempDir = sys_get_temp_dir() . '/twigdoc_functional_' . uniqid();
-        $this->templatesDir = $this->tempDir . '/templates';
+        $this->tempDir = sys_get_temp_dir().'/twigdoc_functional_'.uniqid();
+        $this->templatesDir = $this->tempDir.'/templates';
         mkdir($this->templatesDir, 0755, true);
     }
 
@@ -34,10 +42,10 @@ final class EndToEndTest extends TestCase
     }
 
     #[Test]
-    public function it_parses_and_validates_programmatically(): void
+    public function itParsesAndValidatesProgrammatically(): void
     {
         file_put_contents(
-            $this->templatesDir . '/api.twig',
+            $this->templatesDir.'/api.twig',
             <<<'TWIG'
 {#
  # @block API response template
@@ -54,7 +62,7 @@ TWIG
         );
 
         // Parse the template
-        $definition = TwigDoc::parse($this->templatesDir . '/api.twig');
+        $definition = TwigDoc::parse($this->templatesDir.'/api.twig');
 
         $this->assertNotNull($definition);
         $this->assertSame('API response template', $definition->description);
@@ -64,15 +72,15 @@ TWIG
         $this->assertArrayHasKey('data', $definition->variables);
 
         // Validate with correct data
-        TwigDoc::validate($this->templatesDir . '/api.twig', [
+        TwigDoc::validate($this->templatesDir.'/api.twig', [
             'status' => 200,
             'message' => 'Success',
             'data' => ['key' => 'value'],
         ]);
 
         // Should throw exception for wrong type
-        $this->expectException(RuntimeException::class);
-        TwigDoc::validate($this->templatesDir . '/api.twig', [
+        $this->expectException(\RuntimeException::class);
+        TwigDoc::validate($this->templatesDir.'/api.twig', [
             'status' => 'two hundred',  // Wrong type
             'message' => 'Success',
             'data' => [],
@@ -80,11 +88,11 @@ TWIG
     }
 
     #[Test]
-    public function it_generates_and_validates_documentation_workflow(): void
+    public function itGeneratesAndValidatesDocumentationWorkflow(): void
     {
         // Create multiple documented templates
         file_put_contents(
-            $this->templatesDir . '/product.twig',
+            $this->templatesDir.'/product.twig',
             <<<'TWIG'
 {#
  # @block Product detail page
@@ -97,7 +105,7 @@ TWIG
         );
 
         file_put_contents(
-            $this->templatesDir . '/category.twig',
+            $this->templatesDir.'/category.twig',
             <<<'TWIG'
 {#
  # @block Category listing
@@ -110,8 +118,8 @@ TWIG
         );
 
         // Parse all templates
-        $productDef = TwigDoc::parse($this->templatesDir . '/product.twig');
-        $categoryDef = TwigDoc::parse($this->templatesDir . '/category.twig');
+        $productDef = TwigDoc::parse($this->templatesDir.'/product.twig');
+        $categoryDef = TwigDoc::parse($this->templatesDir.'/category.twig');
 
         $this->assertNotNull($productDef);
         $this->assertNotNull($categoryDef);
@@ -119,12 +127,12 @@ TWIG
         $this->assertSame('Category listing', $categoryDef->description);
 
         // Validate against correct data
-        TwigDoc::validate($this->templatesDir . '/product.twig', [
+        TwigDoc::validate($this->templatesDir.'/product.twig', [
             'name' => 'Widget',
             'price' => 29.99,
         ]);
 
-        TwigDoc::validate($this->templatesDir . '/category.twig', [
+        TwigDoc::validate($this->templatesDir.'/category.twig', [
             'title' => 'Electronics',
             'products' => [],
         ]);
@@ -155,7 +163,7 @@ TWIG
 
         $files = array_diff(scandir($dir), ['.', '..']);
         foreach ($files as $file) {
-            $path = $dir . '/' . $file;
+            $path = $dir.'/'.$file;
             is_dir($path) ? $this->removeDirectory($path) : unlink($path);
         }
         rmdir($dir);

@@ -2,14 +2,19 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Command;
 
-use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use RegexIterator;
-use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -58,11 +63,13 @@ final class GenerateCommand extends Command
 
         if (!in_array($format, ['html', 'markdown'], true)) {
             $io->error('Format must be either "html" or "markdown"');
+
             return Command::FAILURE;
         }
 
         if (!is_dir($templatesDir)) {
             $io->error("Templates directory not found: {$templatesDir}");
+
             return Command::FAILURE;
         }
 
@@ -71,6 +78,7 @@ final class GenerateCommand extends Command
 
         if (empty($templates)) {
             $io->warning('No Twig templates found');
+
             return Command::SUCCESS;
         }
 
@@ -88,19 +96,19 @@ final class GenerateCommand extends Command
 
         foreach ($templates as $templatePath) {
             $source = file_get_contents($templatePath);
-            if ($source === false) {
-                $skipped++;
+            if (false === $source) {
+                ++$skipped;
                 if ($output->isVeryVerbose()) {
                     $io->warning(sprintf('Unable to read template: %s', $templatePath));
                 }
                 continue;
             }
-            $relativePath = str_replace($templatesDir . '/', '', $templatePath);
+            $relativePath = str_replace($templatesDir.'/', '', $templatePath);
             $definition = $this->parser->parse($source, $relativePath);
 
-            if ($definition !== null) {
+            if (null !== $definition) {
                 $definitions[] = $definition;
-                $documented++;
+                ++$documented;
                 if ($output->isVeryVerbose()) {
                     $io->text(sprintf('Documented: %s', $relativePath));
                 }
@@ -109,14 +117,14 @@ final class GenerateCommand extends Command
 
             if ($includeEmpty) {
                 $definitions[] = new TemplateDefinition($relativePath);
-                $placeholders++;
+                ++$placeholders;
                 if ($output->isVeryVerbose()) {
                     $io->text(sprintf('Placeholder added: %s', $relativePath));
                 }
                 continue;
             }
 
-            $skipped++;
+            ++$skipped;
             if ($output->isVeryVerbose()) {
                 $io->text(sprintf('Skipped (no annotations): %s', $relativePath));
             }
@@ -136,7 +144,7 @@ final class GenerateCommand extends Command
             $io->warning($message);
         }
 
-        if ($format === 'html') {
+        if ('html' === $format) {
             $this->htmlGenerator->generate($definitions, $outputDir);
             $io->success("HTML documentation generated in {$outputDir}/index.html");
         } else {
@@ -155,11 +163,11 @@ final class GenerateCommand extends Command
         $generated = 0;
         foreach ($definitions as $definition) {
             $markdown = $this->mdGenerator->generateTemplate($definition);
-            
+
             // Simple logic to keep folder structure in MD output if needed
             // For now, flattening or recreating structure logic resides here
             // This mirrors previous behavior but slightly refactored
-            $mdPath = $outputDir . '/' . preg_replace('/\.twig$/', '.md', $definition->path);
+            $mdPath = $outputDir.'/'.preg_replace('/\.twig$/', '.md', $definition->path);
             $mdDir = dirname($mdPath);
 
             if (!is_dir($mdDir)) {
@@ -167,11 +175,11 @@ final class GenerateCommand extends Command
             }
 
             file_put_contents($mdPath, $markdown);
-            $generated++;
+            ++$generated;
         }
-        
+
         $indexMarkdown = $this->mdGenerator->generateIndex($definitions);
-        file_put_contents($outputDir . '/index.md', $indexMarkdown);
+        file_put_contents($outputDir.'/index.md', $indexMarkdown);
     }
 
     /**
@@ -179,26 +187,26 @@ final class GenerateCommand extends Command
      */
     private function findTemplates(string $directory): array
     {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator(
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(
                 $directory,
-                FilesystemIterator::SKIP_DOTS
-                | FilesystemIterator::CURRENT_AS_FILEINFO
-                | FilesystemIterator::FOLLOW_SYMLINKS
+                \FilesystemIterator::SKIP_DOTS
+                | \FilesystemIterator::CURRENT_AS_FILEINFO
+                | \FilesystemIterator::FOLLOW_SYMLINKS
             )
         );
 
-        $regex = new RegexIterator($iterator, '/^.+\.twig$/i', RegexIterator::MATCH);
+        $regex = new \RegexIterator($iterator, '/^.+\.twig$/i', \RegexIterator::MATCH);
 
         $basePath = realpath($directory);
-        $normalizedBasePath = $basePath === false ? str_replace('\\', '/', $directory) : str_replace('\\', '/', $basePath);
+        $normalizedBasePath = false === $basePath ? str_replace('\\', '/', $directory) : str_replace('\\', '/', $basePath);
         $normalizedBasePath = rtrim($normalizedBasePath, '/');
 
         $templates = [];
         foreach ($regex as $file) {
             if ($file instanceof \SplFileInfo) {
                 $realPath = $file->getRealPath();
-                if ($realPath === false) {
+                if (false === $realPath) {
                     continue;
                 }
                 $fullPath = str_replace('\\', '/', $realPath);
@@ -217,7 +225,7 @@ final class GenerateCommand extends Command
     {
         $normalized = str_replace('\\', '/', $path);
         foreach (explode('/', $normalized) as $segment) {
-            if ($segment === '') {
+            if ('' === $segment) {
                 continue;
             }
             if (str_starts_with($segment, '.')) {

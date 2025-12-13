@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Generator;
 
 use TwigDoc\Parser\TemplateDefinition;
@@ -9,18 +18,19 @@ use TwigDoc\Parser\TemplateDefinition;
 final class MarkdownGenerator
 {
     /**
-     * Generate markdown documentation for a template
+     * Generate markdown documentation for a template.
      */
     public function generateTemplate(TemplateDefinition $definition): string
     {
         $markdown = "# {$definition->path}\n\n";
 
-        if ($definition->description !== null) {
+        if (null !== $definition->description) {
             $markdown .= "{$definition->description}\n\n";
         }
 
         if (empty($definition->variables)) {
             $markdown .= "_No documented variables._\n";
+
             return $markdown;
         }
 
@@ -46,7 +56,7 @@ final class MarkdownGenerator
     }
 
     /**
-     * Generate index page with all templates
+     * Generate index page with all templates.
      *
      * @param array<TemplateDefinition> $definitions
      */
@@ -56,6 +66,7 @@ final class MarkdownGenerator
 
         if (empty($definitions)) {
             $markdown .= "_No documented templates found._\n";
+
             return $markdown;
         }
 
@@ -78,7 +89,7 @@ final class MarkdownGenerator
     }
 
     /**
-     * Convert template path to markdown file path
+     * Convert template path to markdown file path.
      */
     private function getMarkdownPath(string $templatePath): string
     {
@@ -87,6 +98,7 @@ final class MarkdownGenerator
         assert(is_string($path));
         $path = preg_replace('/^templates\//', '', $path);
         assert(is_string($path));
+
         return $path;
     }
 }

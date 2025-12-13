@@ -2,12 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Command;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -25,10 +33,10 @@ final class GenerateCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->tempDir = sys_get_temp_dir() . '/twigdoc_test_' . uniqid();
+        $this->tempDir = sys_get_temp_dir().'/twigdoc_test_'.uniqid();
         mkdir($this->tempDir);
-        mkdir($this->tempDir . '/templates');
-        mkdir($this->tempDir . '/docs');
+        mkdir($this->tempDir.'/templates');
+        mkdir($this->tempDir.'/docs');
     }
 
     protected function tearDown(): void
@@ -37,10 +45,10 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_documentation_for_templates(): void
+    public function itGeneratesDocumentationForTemplates(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/user.twig',
+            $this->tempDir.'/templates/user.twig',
             '{# @var string $name User name #}<h1>{{ name }}</h1>'
         );
 
@@ -48,16 +56,16 @@ final class GenerateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
-            '--output' => $this->tempDir . '/docs',
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
             '--format' => 'markdown',
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertFileExists($this->tempDir . '/docs/user.md');
-        $this->assertFileExists($this->tempDir . '/docs/index.md');
+        $this->assertFileExists($this->tempDir.'/docs/user.md');
+        $this->assertFileExists($this->tempDir.'/docs/index.md');
 
-        $content = file_get_contents($this->tempDir . '/docs/user.md');
+        $content = file_get_contents($this->tempDir.'/docs/user.md');
         assert(is_string($content));
         $this->assertStringContainsString('# user.twig', $content);
         $this->assertStringContainsString('`$name`', $content);
@@ -67,10 +75,10 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_skips_templates_without_documentation(): void
+    public function itSkipsTemplatesWithoutDocumentation(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/plain.twig',
+            $this->tempDir.'/templates/plain.twig',
             '<h1>No documentation</h1>'
         );
 
@@ -78,24 +86,24 @@ final class GenerateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
-            '--output' => $this->tempDir . '/docs',
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
             '--format' => 'markdown',
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertFileDoesNotExist($this->tempDir . '/docs/plain.md');
-        $this->assertFileExists($this->tempDir . '/docs/index.md');
+        $this->assertFileDoesNotExist($this->tempDir.'/docs/plain.md');
+        $this->assertFileExists($this->tempDir.'/docs/index.md');
 
         $output = $tester->getDisplay();
         $this->assertStringContainsString('Skipped 1 template(s) with no TwigDoc annotations', $output);
     }
 
     #[Test]
-    public function it_can_include_templates_without_documentation_when_option_enabled(): void
+    public function itCanIncludeTemplatesWithoutDocumentationWhenOptionEnabled(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/plain.twig',
+            $this->tempDir.'/templates/plain.twig',
             '<h1>No documentation</h1>'
         );
 
@@ -103,15 +111,15 @@ final class GenerateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
-            '--output' => $this->tempDir . '/docs',
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
             '--format' => 'markdown',
             '--include-empty' => true,
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertFileExists($this->tempDir . '/docs/plain.md');
-        $content = file_get_contents($this->tempDir . '/docs/plain.md');
+        $this->assertFileExists($this->tempDir.'/docs/plain.md');
+        $content = file_get_contents($this->tempDir.'/docs/plain.md');
         assert(is_string($content));
         $this->assertStringContainsString('_No documented variables._', $content);
 
@@ -120,10 +128,10 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_documentation_from_fixture_directory(): void
+    public function itGeneratesDocumentationFromFixtureDirectory(): void
     {
-        $templatesDir = __DIR__ . '/../fixtures/templates';
-        $outputDir = $this->tempDir . '/fixture_docs';
+        $templatesDir = __DIR__.'/../fixtures/templates';
+        $outputDir = $this->tempDir.'/fixture_docs';
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
@@ -136,17 +144,17 @@ final class GenerateCommandTest extends TestCase
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertFileExists($outputDir . '/example.md');
-        $this->assertFileExists($outputDir . '/user/profile.md');
-        $this->assertFileExists($outputDir . '/product/list.md');
-        $this->assertFileExists($outputDir . '/blog/post/detail.md');
-        $this->assertFileExists($outputDir . '/blog/post/comments/item.md');
-        $this->assertFileExists($outputDir . '/admin/dashboard/widgets/stats.md');
-        $this->assertFileExists($outputDir . '/partials/notes.md');
-        $this->assertFileDoesNotExist($outputDir . '/.hidden/secret.md');
-        $this->assertFileDoesNotExist($outputDir . '/.internal.md');
+        $this->assertFileExists($outputDir.'/example.md');
+        $this->assertFileExists($outputDir.'/user/profile.md');
+        $this->assertFileExists($outputDir.'/product/list.md');
+        $this->assertFileExists($outputDir.'/blog/post/detail.md');
+        $this->assertFileExists($outputDir.'/blog/post/comments/item.md');
+        $this->assertFileExists($outputDir.'/admin/dashboard/widgets/stats.md');
+        $this->assertFileExists($outputDir.'/partials/notes.md');
+        $this->assertFileDoesNotExist($outputDir.'/.hidden/secret.md');
+        $this->assertFileDoesNotExist($outputDir.'/.internal.md');
 
-        $index = file_get_contents($outputDir . '/index.md');
+        $index = file_get_contents($outputDir.'/index.md');
         assert(is_string($index));
         $this->assertStringContainsString('example.twig', $index);
         $this->assertStringContainsString('user/profile.twig', $index);
@@ -163,10 +171,10 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_builds_html_assets_from_fixture_directory(): void
+    public function itBuildsHtmlAssetsFromFixtureDirectory(): void
     {
-        $templatesDir = __DIR__ . '/../fixtures/templates';
-        $outputDir = $this->tempDir . '/fixture_html';
+        $templatesDir = __DIR__.'/../fixtures/templates';
+        $outputDir = $this->tempDir.'/fixture_html';
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
@@ -179,10 +187,10 @@ final class GenerateCommandTest extends TestCase
         ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertFileExists($outputDir . '/index.html');
-        $this->assertFileExists($outputDir . '/twigdoc_data.js');
+        $this->assertFileExists($outputDir.'/index.html');
+        $this->assertFileExists($outputDir.'/twigdoc_data.js');
 
-        $payload = file_get_contents($outputDir . '/twigdoc_data.js');
+        $payload = file_get_contents($outputDir.'/twigdoc_data.js');
         $this->assertIsString($payload);
         $payload = trim($payload);
         $payload = preg_replace('/^window\.TWIGDOC_DATA = /', '', $payload);
@@ -201,7 +209,7 @@ final class GenerateCommandTest extends TestCase
 
         $detail = array_values(array_filter(
             $data,
-            static fn(array $item): bool => $item['path'] === 'blog/post/detail.twig'
+            static fn (array $item): bool => 'blog/post/detail.twig' === $item['path']
         ));
         $this->assertCount(1, $detail);
         $this->assertSame('Detailed blog post view', $detail[0]['description']);
@@ -209,7 +217,7 @@ final class GenerateCommandTest extends TestCase
 
         $deepNested = array_values(array_filter(
             $data,
-            static fn(array $item): bool => $item['path'] === 'admin/dashboard/widgets/stats.twig'
+            static fn (array $item): bool => 'admin/dashboard/widgets/stats.twig' === $item['path']
         ));
         $this->assertCount(1, $deepNested);
         $this->assertNull($deepNested[0]['description']);
@@ -217,7 +225,7 @@ final class GenerateCommandTest extends TestCase
 
         $notes = array_values(array_filter(
             $data,
-            static fn(array $item): bool => $item['path'] === 'partials/notes.twig'
+            static fn (array $item): bool => 'partials/notes.twig' === $item['path']
         ));
         $this->assertCount(1, $notes);
         $this->assertCount(0, $notes[0]['variables']);
@@ -232,14 +240,14 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_fails_when_templates_directory_not_found(): void
+    public function itFailsWhenTemplatesDirectoryNotFound(): void
     {
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
             'templates' => '/nonexistent/directory',
-            '--output' => $this->tempDir . '/docs',
+            '--output' => $this->tempDir.'/docs',
         ]);
 
         $this->assertSame(Command::FAILURE, $exitCode);
@@ -248,14 +256,14 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_warns_when_no_templates_found(): void
+    public function itWarnsWhenNoTemplatesFound(): void
     {
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
-            '--output' => $this->tempDir . '/docs',
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
             '--format' => 'markdown',
         ]);
 
@@ -265,10 +273,10 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_fails_for_invalid_format(): void
+    public function itFailsForInvalidFormat(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/format.twig',
+            $this->tempDir.'/templates/format.twig',
             '{# @var string $name #}<p>{{ name }}</p>'
         );
 
@@ -276,8 +284,8 @@ final class GenerateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $exitCode = $tester->execute([
-            'templates' => $this->tempDir . '/templates',
-            '--output' => $this->tempDir . '/docs',
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
             '--format' => 'pdf',
         ]);
 
@@ -286,21 +294,21 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_emits_verbose_messages_for_documented_and_placeholder_templates(): void
+    public function itEmitsVerboseMessagesForDocumentedAndPlaceholderTemplates(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/documented.twig',
+            $this->tempDir.'/templates/documented.twig',
             '{# @var string $name #}<p>{{ name }}</p>'
         );
-        file_put_contents($this->tempDir . '/templates/placeholder.twig', '<p>No docs</p>');
+        file_put_contents($this->tempDir.'/templates/placeholder.twig', '<p>No docs</p>');
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
         $tester->execute(
             [
-                'templates' => $this->tempDir . '/templates',
-                '--output' => $this->tempDir . '/docs',
+                'templates' => $this->tempDir.'/templates',
+                '--output' => $this->tempDir.'/docs',
                 '--format' => 'markdown',
                 '--include-empty' => true,
             ],
@@ -313,17 +321,17 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_emits_verbose_message_for_skipped_templates(): void
+    public function itEmitsVerboseMessageForSkippedTemplates(): void
     {
-        file_put_contents($this->tempDir . '/templates/skipped.twig', '<p>No docs</p>');
+        file_put_contents($this->tempDir.'/templates/skipped.twig', '<p>No docs</p>');
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
         $tester->execute(
             [
-                'templates' => $this->tempDir . '/templates',
-                '--output' => $this->tempDir . '/docs',
+                'templates' => $this->tempDir.'/templates',
+                '--output' => $this->tempDir.'/docs',
                 '--format' => 'markdown',
             ],
             ['verbosity' => OutputInterface::VERBOSITY_VERY_VERBOSE]
@@ -333,21 +341,21 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_handles_unreadable_templates_gracefully(): void
+    public function itHandlesUnreadableTemplatesGracefully(): void
     {
-        $unreadable = $this->tempDir . '/templates/unreadable.twig';
+        $unreadable = $this->tempDir.'/templates/unreadable.twig';
         file_put_contents($unreadable, '{# @var string $name #}<p>{{ name }}</p>');
         chmod($unreadable, 0o200); // write-only, so reading fails
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
-        set_error_handler(static fn(int $errno, string $errstr): bool => true);
+        set_error_handler(static fn (int $errno, string $errstr): bool => true);
         try {
             $exitCode = $tester->execute(
                 [
-                    'templates' => $this->tempDir . '/templates',
-                    '--output' => $this->tempDir . '/docs',
+                    'templates' => $this->tempDir.'/templates',
+                    '--output' => $this->tempDir.'/docs',
                     '--format' => 'markdown',
                 ],
                 ['verbosity' => OutputInterface::VERBOSITY_VERY_VERBOSE]
@@ -363,35 +371,35 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_creates_output_directory_if_not_exists(): void
+    public function itCreatesOutputDirectoryIfNotExists(): void
     {
         file_put_contents(
-            $this->tempDir . '/templates/test.twig',
+            $this->tempDir.'/templates/test.twig',
             '{# @var string $x #}<p>{{ x }}</p>'
         );
 
-        $outputDir = $this->tempDir . '/new_docs';
+        $outputDir = $this->tempDir.'/new_docs';
         $this->assertDirectoryDoesNotExist($outputDir);
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
         $tester->execute([
-            'templates' => $this->tempDir . '/templates',
+            'templates' => $this->tempDir.'/templates',
             '--output' => $outputDir,
             '--format' => 'markdown',
         ]);
 
         $this->assertDirectoryExists($outputDir);
-        $this->assertFileExists($outputDir . '/test.md');
+        $this->assertFileExists($outputDir.'/test.md');
     }
 
     #[Test]
-    public function it_handles_nested_template_directories(): void
+    public function itHandlesNestedTemplateDirectories(): void
     {
-        mkdir($this->tempDir . '/templates/user');
+        mkdir($this->tempDir.'/templates/user');
         file_put_contents(
-            $this->tempDir . '/templates/user/profile.twig',
+            $this->tempDir.'/templates/user/profile.twig',
             '{# @var string $name #}<h1>{{ name }}</h1>'
         );
 
@@ -399,26 +407,26 @@ final class GenerateCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $tester->execute([
-            'templates' => $this->tempDir . '/templates',
-            '--output' => $this->tempDir . '/docs',
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
             '--format' => 'markdown',
         ]);
 
-        $this->assertDirectoryExists($this->tempDir . '/docs/user');
-        $this->assertFileExists($this->tempDir . '/docs/user/profile.md');
+        $this->assertDirectoryExists($this->tempDir.'/docs/user');
+        $this->assertFileExists($this->tempDir.'/docs/user/profile.md');
     }
 
     #[Test]
-    public function it_uses_default_paths_when_not_specified(): void
+    public function itUsesDefaultPathsWhenNotSpecified(): void
     {
         // Create templates directory with default name
-        $defaultTemplatesDir = getcwd() . '/templates';
+        $defaultTemplatesDir = getcwd().'/templates';
         if (!is_dir($defaultTemplatesDir)) {
             mkdir($defaultTemplatesDir);
         }
 
         file_put_contents(
-            $defaultTemplatesDir . '/default.twig',
+            $defaultTemplatesDir.'/default.twig',
             '{# @var string $test #}<p>{{ test }}</p>'
         );
 
@@ -430,34 +438,34 @@ final class GenerateCommandTest extends TestCase
         $this->assertSame(Command::SUCCESS, $exitCode);
 
         // Cleanup
-        if (file_exists($defaultTemplatesDir . '/default.twig')) {
-            unlink($defaultTemplatesDir . '/default.twig');
+        if (file_exists($defaultTemplatesDir.'/default.twig')) {
+            unlink($defaultTemplatesDir.'/default.twig');
         }
-        if (is_dir(getcwd() . '/docs')) {
-            $this->removeDirectory(getcwd() . '/docs');
+        if (is_dir(getcwd().'/docs')) {
+            $this->removeDirectory(getcwd().'/docs');
         }
-        if (is_dir($defaultTemplatesDir) && count(scandir($defaultTemplatesDir)) === 2) {
+        if (is_dir($defaultTemplatesDir) && 2 === count(scandir($defaultTemplatesDir))) {
             rmdir($defaultTemplatesDir);
         }
     }
 
     #[Test]
-    public function it_finds_templates_and_skips_hidden_entries(): void
+    public function itFindsTemplatesAndSkipsHiddenEntries(): void
     {
         $command = new GenerateCommand();
-        $ref = new ReflectionClass($command);
+        $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('findTemplates');
         $method->setAccessible(true);
 
-        $result = $method->invoke($command, __DIR__ . '/../fixtures/templates');
+        $result = $method->invoke($command, __DIR__.'/../fixtures/templates');
         $this->assertIsArray($result);
         $this->assertContainsOnly('string', $result);
         /** @var array<int, string> $result */
         $result = $result;
 
-        $expected = realpath(__DIR__ . '/../fixtures/templates/example.twig');
+        $expected = realpath(__DIR__.'/../fixtures/templates/example.twig');
         $normalized = array_map(
-            static fn(string $path): string => realpath($path) ?: $path,
+            static fn (string $path): string => realpath($path) ?: $path,
             $result
         );
         $this->assertContains($expected, $normalized);
@@ -469,38 +477,38 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_skips_broken_symlinks_when_finding_templates(): void
+    public function itSkipsBrokenSymlinksWhenFindingTemplates(): void
     {
         if (!function_exists('symlink')) {
             $this->markTestSkipped('Symlinks not supported on this platform.');
         }
 
-        $dir = $this->tempDir . '/link_templates';
+        $dir = $this->tempDir.'/link_templates';
         mkdir($dir);
-        file_put_contents($dir . '/valid.twig', '{# @var string $x #}<p>{{ x }}</p>');
-        $brokenLink = $dir . '/broken.twig';
+        file_put_contents($dir.'/valid.twig', '{# @var string $x #}<p>{{ x }}</p>');
+        $brokenLink = $dir.'/broken.twig';
         @unlink($brokenLink);
-        if (@symlink($dir . '/missing.twig', $brokenLink) === false) {
+        if (false === @symlink($dir.'/missing.twig', $brokenLink)) {
             $this->markTestSkipped('Unable to create symlink.');
         }
 
         $command = new GenerateCommand();
-        $ref = new ReflectionClass($command);
+        $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('findTemplates');
         $method->setAccessible(true);
 
         /** @var array<int, string> $result */
         $result = $method->invoke($command, $dir);
 
-        $this->assertContains($dir . '/valid.twig', $result);
+        $this->assertContains($dir.'/valid.twig', $result);
         $this->assertNotContains($brokenLink, $result);
     }
 
     #[Test]
-    public function it_ignores_empty_segments_when_checking_hidden_paths(): void
+    public function itIgnoresEmptySegmentsWhenCheckingHiddenPaths(): void
     {
         $command = new GenerateCommand();
-        $ref = new ReflectionClass($command);
+        $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('containsHiddenSegment');
         $method->setAccessible(true);
 
@@ -509,9 +517,9 @@ final class GenerateCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_can_generate_markdown_directly(): void
+    public function itCanGenerateMarkdownDirectly(): void
     {
-        $outputDir = $this->tempDir . '/markdown_unit';
+        $outputDir = $this->tempDir.'/markdown_unit';
         mkdir($outputDir, 0755, true);
 
         $definitions = [
@@ -521,19 +529,19 @@ final class GenerateCommandTest extends TestCase
         ];
 
         $command = new GenerateCommand();
-        $ref = new ReflectionClass($command);
+        $ref = new \ReflectionClass($command);
         $method = $ref->getMethod('generateMarkdown');
         $method->setAccessible(true);
 
         $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
         $method->invoke($command, $definitions, $outputDir, $io);
 
-        $this->assertFileExists($outputDir . '/nested/example.md');
-        $markdown = file_get_contents($outputDir . '/nested/example.md');
+        $this->assertFileExists($outputDir.'/nested/example.md');
+        $markdown = file_get_contents($outputDir.'/nested/example.md');
         $this->assertIsString($markdown);
         $this->assertStringContainsString('# nested/example.twig', $markdown);
         $this->assertStringContainsString('Page title', $markdown);
-        $this->assertFileExists($outputDir . '/index.md');
+        $this->assertFileExists($outputDir.'/index.md');
     }
 
     private function removeDirectory(string $dir): void
@@ -544,7 +552,7 @@ final class GenerateCommandTest extends TestCase
 
         $files = array_diff(scandir($dir), ['.', '..']);
         foreach ($files as $file) {
-            $path = $dir . '/' . $file;
+            $path = $dir.'/'.$file;
             is_dir($path) ? $this->removeDirectory($path) : unlink($path);
         }
         rmdir($dir);

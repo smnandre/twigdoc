@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Command;
 
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use RegexIterator;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -42,6 +48,7 @@ final class ValidateCommand extends Command
 
         if (!is_dir($templatesDir)) {
             $io->error("Templates directory not found: {$templatesDir}");
+
             return Command::FAILURE;
         }
 
@@ -50,6 +57,7 @@ final class ValidateCommand extends Command
 
         if (empty($templates)) {
             $io->warning('No Twig templates found');
+
             return Command::SUCCESS;
         }
 
@@ -59,19 +67,20 @@ final class ValidateCommand extends Command
 
         foreach ($templates as $templatePath) {
             $source = file_get_contents($templatePath);
-            if ($source === false) {
+            if (false === $source) {
                 continue;
             }
-            $relativePath = str_replace($templatesDir . '/', '', $templatePath);
+            $relativePath = str_replace($templatesDir.'/', '', $templatePath);
             $definition = $this->parser->parse($source, $relativePath);
 
-            if ($definition === null) {
+            if (null === $definition) {
                 $undocumented[] = $relativePath;
             }
         }
 
         if (empty($undocumented)) {
             $io->success('All templates are documented!');
+
             return Command::SUCCESS;
         }
 
@@ -89,11 +98,11 @@ final class ValidateCommand extends Command
      */
     private function findTemplates(string $directory): array
     {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($directory)
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($directory)
         );
 
-        $regex = new RegexIterator($iterator, '/^.+\.twig$/i', RegexIterator::MATCH);
+        $regex = new \RegexIterator($iterator, '/^.+\.twig$/i', \RegexIterator::MATCH);
 
         $templates = [];
         foreach ($regex as $file) {

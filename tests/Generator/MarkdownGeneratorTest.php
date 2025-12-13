@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Generator;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,7 +31,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_markdown_for_template_with_variables(): void
+    public function itGeneratesMarkdownForTemplateWithVariables(): void
     {
         $definition = new TemplateDefinition(
             'templates/user/profile.twig',
@@ -43,7 +52,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_markdown_for_template_without_variables(): void
+    public function itGeneratesMarkdownForTemplateWithoutVariables(): void
     {
         $definition = new TemplateDefinition(
             'templates/simple.twig',
@@ -59,7 +68,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_markdown_for_template_without_description(): void
+    public function itGeneratesMarkdownForTemplateWithoutDescription(): void
     {
         $definition = new TemplateDefinition(
             'templates/test.twig',
@@ -74,7 +83,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_shows_optional_variables(): void
+    public function itShowsOptionalVariables(): void
     {
         $definition = new TemplateDefinition(
             'templates/test.twig',
@@ -87,7 +96,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_index_with_multiple_templates(): void
+    public function itGeneratesIndexWithMultipleTemplates(): void
     {
         $definitions = [
             new TemplateDefinition(
@@ -117,7 +126,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_index_with_no_templates(): void
+    public function itGeneratesIndexWithNoTemplates(): void
     {
         $markdown = $this->generator->generateIndex([]);
 
@@ -126,7 +135,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_generates_correct_markdown_links(): void
+    public function itGeneratesCorrectMarkdownLinks(): void
     {
         $definitions = [
             new TemplateDefinition(
@@ -142,7 +151,7 @@ final class MarkdownGeneratorTest extends TestCase
     }
 
     #[Test]
-    public function it_handles_array_types_in_table(): void
+    public function itHandlesArrayTypesInTable(): void
     {
         $definition = new TemplateDefinition(
             'templates/test.twig',

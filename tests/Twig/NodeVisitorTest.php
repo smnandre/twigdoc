@@ -2,12 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Twig;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\Node\BodyNode;
@@ -31,13 +39,13 @@ final class NodeVisitorTest extends TestCase
     }
 
     #[Test]
-    public function it_has_zero_priority(): void
+    public function itHasZeroPriority(): void
     {
         $this->assertSame(0, $this->visitor->getPriority());
     }
 
     #[Test]
-    public function it_returns_node_unchanged_in_leave_node(): void
+    public function itReturnsNodeUnchangedInLeaveNode(): void
     {
         $node = new Node();
 
@@ -47,7 +55,7 @@ final class NodeVisitorTest extends TestCase
     }
 
     #[Test]
-    public function it_returns_non_module_node_unchanged(): void
+    public function itReturnsNonModuleNodeUnchanged(): void
     {
         $node = new Node();
 
@@ -57,12 +65,12 @@ final class NodeVisitorTest extends TestCase
     }
 
     #[Test]
-    public function it_ignores_module_node_without_source_context(): void
+    public function itIgnoresModuleNodeWithoutSourceContext(): void
     {
         $source = new Source('{# noop #}', 'empty.twig');
         $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);
 
-        $property = new ReflectionProperty(Node::class, 'sourceContext');
+        $property = new \ReflectionProperty(Node::class, 'sourceContext');
         $property->setAccessible(true);
         $property->setValue($moduleNode, null);
 
@@ -73,7 +81,7 @@ final class NodeVisitorTest extends TestCase
     }
 
     #[Test]
-    public function it_processes_module_node_with_documentation(): void
+    public function itProcessesModuleNodeWithDocumentation(): void
     {
         $source = new Source('{# @var string $name #}<h1>{{ name }}</h1>', 'test.twig');
         $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);
@@ -89,7 +97,7 @@ final class NodeVisitorTest extends TestCase
     }
 
     #[Test]
-    public function it_handles_module_node_without_documentation(): void
+    public function itHandlesModuleNodeWithoutDocumentation(): void
     {
         $source = new Source('<h1>No documentation</h1>', 'test.twig');
         $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);

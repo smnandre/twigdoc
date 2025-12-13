@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -42,31 +51,35 @@ final class ShowCommand extends Command
 
         if (!file_exists($templatePath)) {
             $io->error("Template not found: {$templatePath}");
+
             return Command::FAILURE;
         }
 
         $source = file_get_contents($templatePath);
-        if ($source === false) {
+        if (false === $source) {
             $io->error("Failed to read template: {$templatePath}");
+
             return Command::FAILURE;
         }
 
         $definition = $this->parser->parse($source, $templatePath);
 
-        if ($definition === null) {
+        if (null === $definition) {
             $io->warning('No documentation found in template');
+
             return Command::SUCCESS;
         }
 
         $io->title($definition->path);
 
-        if ($definition->description !== null) {
+        if (null !== $definition->description) {
             $io->text($definition->description);
             $io->newLine();
         }
 
         if (empty($definition->variables)) {
             $io->text('No documented variables');
+
             return Command::SUCCESS;
         }
 
@@ -75,7 +88,7 @@ final class ShowCommand extends Command
 
         foreach ($definition->variables as $variable) {
             $table->addRow([
-                '$' . $variable->name,
+                '$'.$variable->name,
                 $variable->type,
                 $variable->required ? 'Yes' : 'No',
                 $variable->description ?? '-',

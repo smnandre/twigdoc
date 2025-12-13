@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the smnandre/twigdoc package.
+ *
+ * (c) Simon Andre <smn.andre@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace TwigDoc\Tests\Generator;
 
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -17,7 +26,7 @@ final class HtmlGeneratorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->tempDir = sys_get_temp_dir() . '/twigdoc_test_' . bin2hex(random_bytes(4));
+        $this->tempDir = sys_get_temp_dir().'/twigdoc_test_'.bin2hex(random_bytes(4));
         if (!mkdir($this->tempDir, 0777, true) && !is_dir($this->tempDir)) {
             $this->markTestSkipped('Could not create temp directory');
         }
@@ -64,18 +73,18 @@ final class HtmlGeneratorTest extends TestCase
         $generator->generate($definitions, $this->tempDir);
 
         // 1. Assert Files Exist
-        $this->assertFileExists($this->tempDir . '/index.html');
-        $this->assertFileExists($this->tempDir . '/twigdoc_data.js');
+        $this->assertFileExists($this->tempDir.'/index.html');
+        $this->assertFileExists($this->tempDir.'/twigdoc_data.js');
 
         // 2. Validate JS Data Content
-        $jsContent = file_get_contents($this->tempDir . '/twigdoc_data.js');
+        $jsContent = file_get_contents($this->tempDir.'/twigdoc_data.js');
         $this->assertIsString($jsContent);
         $this->assertStringContainsString('window.TWIGDOC_DATA =', $jsContent);
-        
+
         // Extract JSON to verify structure
         preg_match('/window\.TWIGDOC_DATA = (.*);/s', $jsContent, $matches);
         $this->assertNotEmpty($matches, 'Could not find JSON payload in JS file');
-        
+
         $data = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
         $this->assertIsArray($data);
         /** @var array<int, array{path: string, description: string|null, variables: array<int, array{name: string, type: string, required: bool, description: string|null}>}> $data */
@@ -88,9 +97,9 @@ final class HtmlGeneratorTest extends TestCase
         $this->assertSame('Header template', $header['description']);
         $this->assertCount(2, $header['variables']);
         $this->assertSame('title', $header['variables'][0]['name']);
-        
+
         // 3. Validate HTML Content (basic check)
-        $htmlContent = file_get_contents($this->tempDir . '/index.html');
+        $htmlContent = file_get_contents($this->tempDir.'/index.html');
         $this->assertIsString($htmlContent);
         $this->assertStringContainsString('<!DOCTYPE html>', $htmlContent);
         $this->assertStringContainsString('src="twigdoc_data.js"', $htmlContent);
