@@ -1,0 +1,8 @@
+/.git*                      export-ignore
+/.php*                      export-ignore
+/docs/                      export-ignore
+/tests/                     export-ignore
+/CONTRIBUTING.md            export-ignore
+/phpstan*                   export-ignore
+/phpunit*                   export-ignore
+/TESTING.md                 export-ignore

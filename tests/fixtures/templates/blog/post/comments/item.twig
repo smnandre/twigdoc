@@ -1,0 +1,17 @@
+{#
+ # Notes:
+ #  - Rendered within blog/post/detail
+ # @block Comment item (shows author + excerpt)
+ # @var string $author Comment author
+ # @var string $excerpt Short excerpt
+ # @var ?string $avatarUrl Optional avatar image
+ #}
+<li class="comment">
+    <div class="meta">
+        <strong>{{ author }}</strong>
+    </div>
+    <p>{{ excerpt }}</p>
+    {% if avatarUrl %}
+        <img src="{{ avatarUrl }}" alt="{{ author }}" />
+    {% endif %}
+</li>

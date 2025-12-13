@@ -1,0 +1,15 @@
+{#
+ # Dashboard widget snippet without description block
+ # @var int $usersTotal Total users
+ # @var int $ordersToday Orders created today
+ #}
+<div class="stats">
+    <div class="stat">
+        <span class="label">Users</span>
+        <span class="value">{{ usersTotal }}</span>
+    </div>
+    <div class="stat">
+        <span class="label">Orders Today</span>
+        <span class="value">{{ ordersToday }}</span>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+{#
+ # @block Product list
+ # @var Product[] $products Collection of products to render
+ # @var bool $showPrices Whether to display price information
+ #}
+<ul class="product-list">
+    {% for product in products %}
+        <li>
+            <strong>{{ product.name }}</strong>
+            {% if showPrices %}
+                <span class="price">{{ product.price|number_format(2) }}</span>
+            {% endif %}
+        </li>
+    {% else %}
+        <li class="empty">No products available</li>
+    {% endfor %}
+</ul>

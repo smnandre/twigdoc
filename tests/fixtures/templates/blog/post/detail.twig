@@ -1,0 +1,30 @@
+{#
+ # Context: blog/post/detail
+ # @block Detailed blog post view
+ # @var string $title Post title
+ # @var string $body Full markdown body
+ # @var string[] $tags List of tag slugs
+ # @var bool $featured Flag to highlight post
+ #}
+<article class="blog-post">
+    <header>
+        <h1>{{ title }}</h1>
+        {% if featured %}
+            <span class="badge">Featured</span>
+        {% endif %}
+    </header>
+
+    <div class="content">
+        {{ body|raw }}
+    </div>
+
+    <footer>
+        <ul class="tags">
+            {% for tag in tags %}
+                <li>{{ tag }}</li>
+            {% else %}
+                <li class="empty">No tags</li>
+            {% endfor %}
+        </ul>
+    </footer>
+</article>

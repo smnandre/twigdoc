@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TwigDoc\Command;
+
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\Table;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use TwigDoc\Parser\AnnotationParser;
+
+#[AsCommand('show')]
+final class ShowCommand extends Command
+{
+    protected static string $defaultName = 'show';
+
+    private readonly AnnotationParser $parser;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->parser = new AnnotationParser();
+    }
+
+    protected function configure(): void
+    {
+        $this
+            ->setDescription('Show documentation for a specific template')
+            ->addArgument('template', InputArgument::REQUIRED, 'Path to template file');
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $io = new SymfonyStyle($input, $output);
+
+        $templatePath = $input->getArgument('template');
+        assert(is_string($templatePath));
+
+        if (!file_exists($templatePath)) {
+            $io->error("Template not found: {$templatePath}");
+            return Command::FAILURE;
+        }
+
+        $source = file_get_contents($templatePath);
+        if ($source === false) {
+            $io->error("Failed to read template: {$templatePath}");
+            return Command::FAILURE;
+        }
+
+        $definition = $this->parser->parse($source, $templatePath);
+
+        if ($definition === null) {
+            $io->warning('No documentation found in template');
+            return Command::SUCCESS;
+        }
+
+        $io->title($definition->path);
+
+        if ($definition->description !== null) {
+            $io->text($definition->description);
+            $io->newLine();
+        }
+
+        if (empty($definition->variables)) {
+            $io->text('No documented variables');
+            return Command::SUCCESS;
+        }
+
+        $table = new Table($output);
+        $table->setHeaders(['Variable', 'Type', 'Required', 'Description']);
+
+        foreach ($definition->variables as $variable) {
+            $table->addRow([
+                '$' . $variable->name,
+                $variable->type,
+                $variable->required ? 'Yes' : 'No',
+                $variable->description ?? '-',
+            ]);
+        }
+
+        $table->render();
+
+        return Command::SUCCESS;
+    }
+}

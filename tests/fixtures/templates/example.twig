@@ -1,0 +1,21 @@
+{#
+ # @block User profile page
+ # @var string $username The user's display name
+ # @var int $age User's age in years
+ # @var ?string $email Optional email address
+ # @var Product[] $products List of user's products
+ #}
+<div class="user-profile">
+    <h1>{{ username }}</h1>
+    <p>Age: {{ age }}</p>
+    {% if email %}
+        <p>Email: {{ email }}</p>
+    {% endif %}
+
+    <h2>Products</h2>
+    <ul>
+    {% for product in products %}
+        <li>{{ product.name }}</li>
+    {% endfor %}
+    </ul>
+</div>

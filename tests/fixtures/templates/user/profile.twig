@@ -1,0 +1,16 @@
+{#
+ # @block Compact user profile card
+ # @var string $username Display name
+ # @var ?string $bio Optional short bio
+ # @var \DateTimeInterface $joinedAt Account creation date
+ #}
+<section class="user-card">
+    <header>
+        <h1>{{ username }}</h1>
+        <p class="muted">Joined {{ joinedAt|date('Y-m-d') }}</p>
+    </header>
+
+    {% if bio %}
+        <p class="bio">{{ bio }}</p>
+    {% endif %}
+</section>

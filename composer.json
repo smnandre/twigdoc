@@ -1,0 +1,42 @@
+{
+    "name": "smnandre/twigdoc",
+    "description": "Documentation and validation tool for Twig templates",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Simon André",
+            "email": "smn.andre@gmail.com",
+            "homepage": "https://github.com/smnandre"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "symfony/console": "^6.0 || ^7.0",
+        "twig/twig": "^3.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^12.0",
+        "symfony/var-dumper": "^6.0 || ^7.0"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "TwigDoc\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TwigDoc\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/twigdoc"
+    ],
+    "config": {
+        "sort-packages": true
+    }
+}

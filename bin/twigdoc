@@ -1,0 +1,30 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Try to find autoloader
+$autoloadPaths = [
+    __DIR__ . '/../vendor/autoload.php',
+    __DIR__ . '/../../../autoload.php',
+];
+
+foreach ($autoloadPaths as $file) {
+    if (file_exists($file)) {
+        require $file;
+        break;
+    }
+}
+
+use Symfony\Component\Console\Application;
+use TwigDoc\Command\GenerateCommand;
+use TwigDoc\Command\ShowCommand;
+use TwigDoc\Command\ValidateCommand;
+
+$application = new Application('TwigDoc', '1.0.0');
+
+$application->add(new GenerateCommand());
+$application->add(new ValidateCommand());
+$application->add(new ShowCommand());
+
+$application->run();
