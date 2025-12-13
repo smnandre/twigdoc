@@ -52,7 +52,7 @@ lets you fail fast by validating template contexts during development, CI, or cu
 ## Installation
 
 ```bash
-composer require twigdoc/twigdoc
+composer require smnandre/twigdoc
 ```
 
 No service configuration is required. The CLI lives in `vendor/bin/twigdoc`; the PHP API is namespaced under `TwigDoc\`.
