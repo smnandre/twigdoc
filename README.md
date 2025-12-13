@@ -8,164 +8,119 @@
 &nbsp; [![GitHub Sponsors](https://img.shields.io/github/sponsors/smnandre?logo=github-sponsors&logoColor=66bb6a&logoSize=auto&label=%20Sponsor&labelColor=010&color=a5d6a7)](https://github.com/sponsors/smnandre)
 &nbsp; ![License](https://img.shields.io/github/license/smnandre/twigdoc?label=License&logoColor=white&logoSize=auto&labelColor=010&color=2e7d32)
 
-TwigDoc is a zero-config companion for Twig projects. It extracts `@var` annotations, turns them into documentation, and
-lets you fail fast by validating template contexts during development, CI, or custom tooling.
+[TwigDoc](https://github.com/smnandre/twigdoc) is a zero-config companion for Twig projects. It extracts `@var`
+annotations, turns them into documentation, and lets you fail fast by validating template contexts during development,
+CI, or custom tooling.
 
 ---
 
-## Table of Contents
+## Features
 
-1. [Why TwigDoc](#why-twigdoc)
-2. [Features at a Glance](#features-at-a-glance)
-3. [Installation](#installation)
-4. [Quick Start](#quick-start)
-5. [CLI Cheat Sheet](#cli-cheat-sheet)
-6. [Validation Workflow](#validation-workflow)
-7. [Annotation Reference](#annotation-reference)
-8. [Documentation Outputs](#documentation-outputs)
-9. [Project Anatomy](#project-anatomy)
-10. [Development & QA](#development--qa)
-11. [Contributing](#contributing)
-12. [License](#license)
+*Write documentation where it matters*
+
+: Keep `@block`, `@var`, nullable hints, and array shapes beside the Twig markup they describe.
+
+*Generate shareable documentation*
+
+: Build HTML or Markdown portals from annotations with `twigdoc generate`, complete with search, folder trees, and
+placeholder coverage tracking.
+
+*Validate template inputs early*
+
+: `TwigDoc::validate()` and the `twigdoc validate` command compare runtime data to the declared contract so CI or local
+dev trips on missing fields before reviewers do.
 
 ---
 
-## Why TwigDoc
-
-* Capture template contracts where developers already look: inside the template.
-* Share trustworthy docs with designers, QA, and backend partners.
-* Catch missing variables, wrong types, or stale assumptions before a PR ships.
-* Keep everything framework-agnostic—works anywhere Twig runs.
-
-## Features at a Glance
-
-| Capability           | Description                                                                           |
-|----------------------|---------------------------------------------------------------------------------------|
-| Annotation parser    | Reads `@var`, `@block`, nullable hints, and array shapes directly from Twig comments. |
-| Validation API       | `TwigDoc::validate()` compares runtime context data against documented expectations.  |
-| CLI tooling          | `generate`, `validate`, and `show` commands for docs and CI enforcement.              |
-| HTML docs            | Rich SPA with search, dark-mode friendly palette, and nested tree navigation.         |
-| Markdown docs        | Per-template Markdown plus an index for static sites, wikis, or Git browsing.         |
-| Zero-config defaults | Works out-of-the-box with the standard `templates/` + `docs/` layout.                 |
-| Verbose insights     | `-v/-vv` modes list documented, placeholder, and skipped templates while generating.  |
-
-## Installation
+## Install
 
 ```bash
 composer require smnandre/twigdoc
 ```
 
-No service configuration is required. The CLI lives in `vendor/bin/twigdoc`; the PHP API is namespaced under `TwigDoc\`.
+The CLI lives in `vendor/bin/twigdoc`; the PHP API is namespaced under `TwigDoc\`.
 
-## Quick Start
+## Usage
 
-1. **Annotate a template**
-   ```twig
-   {#
-    # @block User profile
-    # @var string $username Display name
-    # @var ?string $bio Optional bio
-    # @var Product[] $products Purchased products
-    #}
-   <h1>{{ username }}</h1>
-   ```
-2. **Validate before rendering**
-   ```php
-   use TwigDoc\TwigDoc;
+### Generate Reports: `twigdoc generate`
 
-   $template = __DIR__.'/templates/user/profile.twig';
-   TwigDoc::validate($template, [
-       'username' => 'Ada Lovelace',
-       'bio' => null,
-       'products' => [],
-   ]);
-   ```
-3. **Generate docs**
-   ```bash
-   vendor/bin/twigdoc generate templates/ --output=docs --format=html
-   open docs/index.html
-   ```
-
-## CLI Cheat Sheet
-
-| Command                        | Purpose                                     | Highlights                                       |
-|--------------------------------|---------------------------------------------|--------------------------------------------------|
-| `twigdoc generate <templates>` | Build HTML or Markdown docs.                | `--format=html                                   |markdown`, `--include-empty` to create placeholders for undocumented files, `-vv` for per-template logs. |
-| `twigdoc validate <templates>` | Ensure every template contains annotations. | Fails CI when required documentation is missing. |
-| `twigdoc show <template>`      | Print documentation for a single file.      | Perfect for PR reviews or pairing sessions.      |
-
-Examples:
+Turn annotations into HTML or Markdown docs for your team:
 
 ```bash
-# HTML docs with placeholders and verbose logging
-vendor/bin/twigdoc generate templates/ --format=html --include-empty -vv
+vendor/bin/twigdoc generate templates/ --output=docs --format=html --include-empty -vv
+open docs/index.html
+```
 
-# Enforce docs in CI
+#### HTML output
+
+- `docs/index.html` – a single-page app with a folder tree, responsive layout, and Cmd/Ctrl + K search.
+- `docs/twigdoc_data.js` – the structured dataset (`window.TWIGDOC_DATA`) powering the SPA.
+
+#### Markdown output
+
+- `docs/index.md` – a master index with descriptions, variable counts, and links.
+- Per-template Markdown files mirroring the template tree (`docs/user/profile.md`, etc.) so you can commit documentation
+  next to source.
+
+### Validate Templates: `twigdoc validate`
+
+Fail fast when runtime context deviates from the documented contract:
+
+```php
+use TwigDoc\TwigDoc;
+
+TwigDoc::validate(__DIR__.'/templates/user/profile.twig', [
+    'username' => 'Ada Lovelace',
+    'bio' => null,
+    'products' => [],
+]);
+```
+
+```bash
 vendor/bin/twigdoc validate templates/
+```
 
-# Inspect one template
+### Show Template Docs: `twigdoc show`
+
+Inspect the parsed documentation for a single template during reviews or pairing:
+
+```bash
 vendor/bin/twigdoc show templates/user/profile.twig
 ```
 
-## Annotation Reference
+## Documentation
 
-| Directive                         | Example                                                                      | Meaning                                                                                           |
-|-----------------------------------|------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| `@var <type> $name [description]` | `@var string $title Page title`                                              | Declares a documented variable. Types follow PHP syntax (`int`, `bool`, `My\Class`, `Product[]`). |
-| Nullable types                    | `@var ?string $bio`                                                          | Allows `null` or omission. Non-nullable vars must be present.                                     |
-| Arrays                            | `@var Item[] $items`                                                         | Expects an array where every entry is an `Item`.                                                  |
-| Scalars                           | `string`, `int`, `float`, `bool` (+ aliases `integer`, `double`, `boolean`). |
-| `@block ...`                      | `@block Product detail page`                                                 | Adds a human-friendly description for docs and search.                                            |
-| Descriptions                      | `@var int $age User age in years`                                            | Optional free text, shown in HTML/Markdown and search.                                            |
+### Doc blocks
 
-Anything without annotations is ignored unless you pass `--include-empty`, which creates placeholder docs so teams can
-track coverage and fill gaps later.
-
-## Documentation Outputs
-
-### HTML
-
-Running `twigdoc generate --format=html` produces:
-
-- `docs/index.html` – a single-page app with a folder tree, search (Cmd/Ctrl + K), and responsive layout.
-- `docs/twigdoc_data.js` – the structured dataset (`window.TWIGDOC_DATA`) used by the SPA.
-
-### Markdown
-
-Running `twigdoc generate --format=markdown` produces:
-
-- `docs/index.md` – master index with descriptions and variable counts.
-- One Markdown file per template (`docs/user/profile.md`, etc.). Directory structure mirrors the template tree, so you
-  can commit docs next to your source.
-
-## Development & QA
-
-```bash
-# Install dependencies
-composer install
-
-# Run PHPUnit (all suites)
-vendor/bin/phpunit
-
-# Static analysis (max level)
-vendor/bin/phpstan analyse
+```twig
+{#
+ # @block User profile
+ # @var string $username Display name
+ # @var ?string $bio Optional bio
+ # @var Product[] $products Purchased products
+ #}
+<h1>{{ username }}</h1>
 ```
 
-Tips:
+### Reference
 
-- Use `vendor/bin/phpunit --testsuite default --testdox` for a narrative test breakdown.
-- `XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-html build/coverage` generates detailed coverage reports (~96%
-  lines covered today).
-- Lint TwigDoc itself with `phpstan` before submitting PRs; CI will do the same.
+| Directive                         | Example                                                                    | Meaning                                                                 |
+|-----------------------------------|----------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| `@var <type> $name [description]` | `@var string $title Page title`                                            | Declares a documented variable using PHP-style types.                   |
+| Nullable types                    | `@var ?string $bio`                                                        | Allows `null` or omission; non-nullables must exist in runtime context. |
+| Arrays                            | `@var Item[] $items`                                                       | Expects an array where every entry matches the inner type.              |
+| Scalars                           | `string`, `int`, `float`, `bool` (aliases `integer`, `double`, `boolean`). | Primitives follow PHP naming.                                           |
+| `@block ...`                      | `@block Product detail page`                                               | Adds human-friendly copy for docs and search indices.                   |
+| Descriptions                      | `@var int $age User age in years`                                          | Optional free text surfaced in HTML/Markdown outputs.                   |
+
+Anything without annotations is ignored unless you pass `--include-empty`, which creates placeholder docs for coverage
+tracking.
 
 ## Contributing
 
-Contributions, bug reports, and RFCs are welcome! Please:
+Contributions, bug reports, and RFCs are welcome! Please open [issues](https://github.com/smnandre/twigdoc/issues)
+or [pull requests](https://github.com/smnandre/twigdoc/pulls).
 
-* [RFC / Issues](https://github.com/smnandre/twigdoc/issues)
-* [Pull Requests](https://github.com/smnandre/twigdoc/pulls)
+## Licence
 
-## License
-
-[TwigDoc](https://github.com/smnandre/twigdoc) is licensed under the MIT
-License. See the [LICENSE](./LICENSE) file for details.
+[TwigDoc](https://github.com/smnandre/twigdoc) is released under the MIT Licence. See [LICENSE](./LICENSE) for details.
