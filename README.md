@@ -3,7 +3,7 @@
 > Document Twig templates, validate their inputs early, and ship confident UI changes.
 
 &nbsp; ![PHP Version](https://img.shields.io/badge/PHP-8.3+-a5d6a7?logoColor=6AB76E&labelColor=010)
-&nbsp; ![CI](https://img.shields.io/github/actions/workflow/status/smnandre/twigdoc/CI.yaml?branch=main&label=Tests&logoColor=white&logoSize=auto&labelColor=010&color=388e3c)
+&nbsp; ![CI](https://img.shields.io/github/actions/workflow/status/smnandre/twigdoc/CI.yml?branch=main&label=Tests&logoColor=white&logoSize=auto&labelColor=010&color=388e3c)
 &nbsp; ![Release](https://img.shields.io/github/v/release/smnandre/twigdoc?label=Stable&logoColor=white&logoSize=auto&labelColor=010&color=43a047)
 &nbsp; [![GitHub Sponsors](https://img.shields.io/github/sponsors/smnandre?logo=github-sponsors&logoColor=66bb6a&logoSize=auto&label=%20Sponsor&labelColor=010&color=a5d6a7)](https://github.com/sponsors/smnandre)
 &nbsp; ![License](https://img.shields.io/github/license/smnandre/twigdoc?label=License&logoColor=white&logoSize=auto&labelColor=010&color=2e7d32)
