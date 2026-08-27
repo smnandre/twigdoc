@@ -82,8 +82,9 @@ final class HtmlGeneratorTest extends TestCase
         $this->assertStringContainsString('window.TWIGDOC_DATA =', $jsContent);
 
         // Extract JSON to verify structure
-        preg_match('/window\.TWIGDOC_DATA = (.*);/s', $jsContent, $matches);
-        $this->assertNotEmpty($matches, 'Could not find JSON payload in JS file');
+        if (1 !== preg_match('/window\.TWIGDOC_DATA = (.*);/s', $jsContent, $matches)) {
+            self::fail('Could not find JSON payload in JS file');
+        }
 
         $data = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
         $this->assertIsArray($data);
@@ -104,5 +105,40 @@ final class HtmlGeneratorTest extends TestCase
         $this->assertStringContainsString('<!DOCTYPE html>', $htmlContent);
         $this->assertStringContainsString('src="twigdoc_data.js"', $htmlContent);
         $this->assertStringContainsString('<div id="navTree"', $htmlContent);
+    }
+
+    public function testGenerateExposesBlockAndMacroDocumentation(): void
+    {
+        $definitions = [
+            new TemplateDefinition(
+                'layout.twig',
+                [],
+                null,
+                ['content' => 'Renders the page body.'],
+                ['input' => 'Renders an HTML input.'],
+            ),
+        ];
+
+        (new HtmlGenerator())->generate($definitions, $this->tempDir);
+
+        $payload = file_get_contents($this->tempDir.'/twigdoc_data.js');
+        $this->assertIsString($payload);
+        $data = json_decode(rtrim(trim(str_replace('window.TWIGDOC_DATA = ', '', $payload)), ';'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertIsArray($data);
+        /** @var array<int, array{blocks: array<int, array{name: string, documentation: string}>, macros: array<int, array{name: string, documentation: string}>}> $data */
+        $data = $data;
+
+        $this->assertSame(
+            [['name' => 'content', 'documentation' => 'Renders the page body.']],
+            $data[0]['blocks'],
+        );
+        $this->assertSame(
+            [['name' => 'input', 'documentation' => 'Renders an HTML input.']],
+            $data[0]['macros'],
+        );
+
+        $htmlContent = file_get_contents($this->tempDir.'/index.html');
+        $this->assertIsString($htmlContent);
+        $this->assertStringContainsString('renderDocumentationCard', $htmlContent);
     }
 }

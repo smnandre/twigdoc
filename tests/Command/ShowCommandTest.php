@@ -170,4 +170,43 @@ TWIG
 
         unlink($tempFile);
     }
+
+    #[Test]
+    public function itShowsNativeDocumentationComments(): void
+    {
+        $tempFile = tempnam(sys_get_temp_dir(), 'twig');
+        file_put_contents(
+            $tempFile,
+            <<<'TWIG'
+{% types {
+    ## The number of unread messages.
+    unread_count: 'number',
+} %}
+{## Renders the page body. ##}
+{% block content %}{% endblock %}
+
+{## Renders an HTML input. ##}
+{% macro input(name) %}{% endmacro %}
+TWIG
+        );
+
+        $command = new ShowCommand();
+        $tester = new CommandTester($command);
+
+        $exitCode = $tester->execute([
+            'template' => $tempFile,
+        ]);
+
+        $this->assertSame(Command::SUCCESS, $exitCode);
+        $output = $tester->getDisplay();
+        $this->assertStringContainsString('$unread_count', $output);
+        $this->assertStringContainsString('number', $output);
+        $this->assertStringContainsString('The number of unread messages.', $output);
+        $this->assertStringContainsString('content', $output);
+        $this->assertStringContainsString('Renders the page body.', $output);
+        $this->assertStringContainsString('input', $output);
+        $this->assertStringContainsString('Renders an HTML input.', $output);
+
+        unlink($tempFile);
+    }
 }

@@ -1,0 +1,13 @@
+{#
+ # @block User profile page
+ # @var string $username The user's display name
+ # @var int $age User's age in years
+ #}
+{% types {
+    ## The number of unread messages.
+    unread_count: 'number',
+} %}
+{## The name shown in the page heading. ##}
+{{ username }}
+<p>Age: {{ age }}</p>
+<p>Unread: {{ unread_count }}</p>

@@ -9,8 +9,8 @@
 &nbsp; ![License](https://img.shields.io/github/license/smnandre/twigdoc?label=License&logoColor=white&logoSize=auto&labelColor=010&color=2e7d32)
 
 [TwigDoc](https://github.com/smnandre/twigdoc) is a zero-config companion for Twig projects. It extracts `@var`
-annotations, turns them into documentation, and lets you fail fast by validating template contexts during development,
-CI, or custom tooling.
+annotations and Twig 3.29 native documentation comments, turns them into documentation, and lets you fail fast by
+validating template contexts during development, CI, or custom tooling.
 
 ---
 
@@ -18,7 +18,8 @@ CI, or custom tooling.
 
 *Write documentation where it matters*
 
-: Keep `@block`, `@var`, nullable hints, and array shapes beside the Twig markup they describe.
+: Keep `@block`, `@var`, nullable hints, and array shapes beside the Twig markup they describe, or use the native
+`{## ... ##}` comments and `{% types %}` declarations Twig 3.29 understands on its own.
 
 *Generate shareable documentation*
 
@@ -39,6 +40,8 @@ composer require smnandre/twigdoc
 ```
 
 The CLI lives in `vendor/bin/twigdoc`; the PHP API is namespaced under `TwigDoc\`.
+
+TwigDoc requires PHP 8.3 and Twig 3.29, the release that attaches documentation comments to parsed nodes.
 
 ## Usage
 
@@ -115,6 +118,38 @@ vendor/bin/twigdoc show templates/user/profile.twig
 
 Anything without annotations is ignored unless you pass `--include-empty`, which creates placeholder docs for coverage
 tracking.
+
+### Twig 3.29 native doc comments
+
+Twig 3.29 attaches documentation comments to the nodes it parses. TwigDoc reads them and merges them with `@var`
+annotations: native documentation wins field by field, annotations fill in what it does not carry.
+
+```twig
+{% types {
+    ## Display name.
+    username: 'string',
+    ## Optional biography.
+    bio?: 'string',
+} %}
+
+{## Renders the profile header. ##}
+{% block header %}
+    <h1>{{ username }}</h1>
+{% endblock %}
+```
+
+| Source                                     | Feeds                                                          |
+|--------------------------------------------|----------------------------------------------------------------|
+| `{% types %}` with inline `##` lines        | Variable name, type, required flag, and description.           |
+| `{## ... ##}` before an output expression   | Description of the printed variable.                           |
+| `{## ... ##}` before `{% block %}`          | Block documentation, listed by `show` and both generators.     |
+| `{## ... ##}` before `{% macro %}`          | Macro documentation, listed by `show` and both generators.     |
+
+Consecutive `{## ... ##}` comments are merged by Twig itself and separated by newlines. Type names come from Twig, so
+`number` and `iterable` validate next to the PHP names.
+
+The feature is experimental in Twig and can change. A template TwigDoc cannot parse, because of a syntax error or a
+custom tag it does not know, still yields its `@var` annotations.
 
 ## Contributing
 

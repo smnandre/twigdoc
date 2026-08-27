@@ -153,30 +153,51 @@ final class ValidateCommandTest extends TestCase
     #[Test]
     public function itUsesDefaultTemplatesPath(): void
     {
-        $defaultTemplatesDir = getcwd().'/templates';
-        if (!is_dir($defaultTemplatesDir)) {
-            mkdir($defaultTemplatesDir);
-        }
+        // The default path resolves against the current directory. Run from a scratch one so the
+        // command never reads, or writes to, the directory the suite was started in.
+        $previousCwd = getcwd();
+        $this->assertIsString($previousCwd);
+        chdir($this->tempDir);
 
+        try {
+            file_put_contents(
+                $this->tempDir.'/templates/test.twig',
+                '{# @var string $x #}<p>{{ x }}</p>'
+            );
+
+            $command = new ValidateCommand();
+            $tester = new CommandTester($command);
+
+            $exitCode = $tester->execute([]);
+
+            $this->assertSame(Command::SUCCESS, $exitCode);
+            $this->assertStringContainsString('Validating 1 template(s)', $tester->getDisplay());
+        } finally {
+            chdir($previousCwd);
+        }
+    }
+
+    #[Test]
+    public function itCountsTemplatesDocumentedOnlyWithNativeCommentsAsDocumented(): void
+    {
         file_put_contents(
-            $defaultTemplatesDir.'/test.twig',
-            '{# @var string $x #}<p>{{ x }}</p>'
+            $this->tempDir.'/templates/types.twig',
+            "{% types {\n    ## The page title.\n    title: 'string',\n} %}<h1>{{ title }}</h1>"
+        );
+        file_put_contents(
+            $this->tempDir.'/templates/layout.twig',
+            "{## Renders the page body. ##}\n{% block content %}{% endblock %}"
         );
 
         $command = new ValidateCommand();
         $tester = new CommandTester($command);
 
-        $exitCode = $tester->execute([]);
+        $exitCode = $tester->execute([
+            'templates' => $this->tempDir.'/templates',
+        ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-
-        // Cleanup
-        if (file_exists($defaultTemplatesDir.'/test.twig')) {
-            unlink($defaultTemplatesDir.'/test.twig');
-        }
-        if (is_dir($defaultTemplatesDir) && 2 === count(scandir($defaultTemplatesDir))) {
-            rmdir($defaultTemplatesDir);
-        }
+        $this->assertStringContainsString('All templates are documented!', $tester->getDisplay());
     }
 
     private function removeDirectory(string $dir): void

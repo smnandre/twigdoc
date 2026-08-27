@@ -37,6 +37,8 @@ final class HtmlGenerator
                     ],
                     array_values($def->variables)
                 ),
+                'blocks' => $this->documentationList($def->blocks),
+                'macros' => $this->documentationList($def->macros),
             ];
         }, $definitions);
 
@@ -46,6 +48,23 @@ final class HtmlGenerator
 
         // 3. Write index.html
         file_put_contents($outputDir.'/index.html', $this->getHtmlTemplate());
+    }
+
+    /**
+     * Keeps the JSON payload a list of objects, like the variables it sits next to.
+     *
+     * @param array<string, string> $documented
+     *
+     * @return array<int, array{name: string, documentation: string}>
+     */
+    private function documentationList(array $documented): array
+    {
+        $list = [];
+        foreach ($documented as $name => $documentation) {
+            $list[] = ['name' => $name, 'documentation' => $documentation];
+        }
+
+        return $list;
     }
 
     private function getHtmlTemplate(): string
@@ -529,8 +548,38 @@ final class HtmlGenerator
                 <h1>${escapeHtml(template.path)}</h1>
                 <div class="subtitle">${escapeHtml(template.description || 'No description provided.')}</div>
                 ${varsHtml}
+                ${renderDocumentationCard('Blocks', 'Block', template.blocks)}
+                ${renderDocumentationCard('Macros', 'Macro', template.macros)}
             </div>
         `;
+    }
+
+    function renderDocumentationCard(title, header, entries) {
+        if (!entries || entries.length === 0) return '';
+
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <span>${title}</span>
+                    <span class="badge" style="background: var(--code-bg); color: var(--text-secondary)">${entries.length} documented</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="name-col">${header}</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${entries.map(e => `
+                        <tr>
+                            <td><code>${escapeHtml(e.name)}</code></td>
+                            <td>${escapeHtml(e.documentation).replace(/\n/g, '<br>')}</td>
+                        </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>`;
     }
 
     function escapeHtml(text) {

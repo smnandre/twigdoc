@@ -330,4 +330,143 @@ TWIG;
         $this->assertSame('Simple template', $definition->description);
         $this->assertEmpty($definition->variables);
     }
+
+    #[Test]
+    public function itDocumentsATemplateDeclaringOnlyNativeTypes(): void
+    {
+        $source = <<<'TWIG'
+            {% types {
+                ## Whether the answer is correct.
+                is_correct: 'boolean',
+                score?: 'number',
+            } %}
+            TWIG;
+
+        $definition = $this->parser->parse($source, 'test.twig');
+
+        $this->assertNotNull($definition);
+        $this->assertCount(2, $definition->variables);
+
+        $isCorrect = $definition->variables['is_correct'];
+        $this->assertSame('boolean', $isCorrect->type);
+        $this->assertTrue($isCorrect->required);
+        $this->assertSame('Whether the answer is correct.', $isCorrect->description);
+
+        $this->assertFalse($definition->variables['score']->required);
+        $this->assertNull($definition->variables['score']->description);
+    }
+
+    #[Test]
+    public function itDocumentsATemplateDeclaringOnlyNativeBlocksAndMacros(): void
+    {
+        $source = <<<'TWIG'
+            {## Renders the page body. ##}
+            {% block content %}{% endblock %}
+
+            {## Renders an HTML input. ##}
+            {% macro input(name) %}{% endmacro %}
+            TWIG;
+
+        $definition = $this->parser->parse($source, 'test.twig');
+
+        $this->assertNotNull($definition);
+        $this->assertSame(['content' => 'Renders the page body.'], $definition->blocks);
+        $this->assertSame(['input' => 'Renders an HTML input.'], $definition->macros);
+    }
+
+    #[Test]
+    public function itLetsNativeTypesOverrideVarAnnotations(): void
+    {
+        $source = <<<'TWIG'
+            {# @var ?string $title Annotated title #}
+            {% types {
+                ## Native title.
+                title: 'string',
+            } %}
+            TWIG;
+
+        $definition = $this->parser->parse($source, 'test.twig');
+
+        $this->assertNotNull($definition);
+        $title = $definition->variables['title'];
+        $this->assertSame('string', $title->type);
+        $this->assertTrue($title->required);
+        $this->assertSame('Native title.', $title->description);
+    }
+
+    #[Test]
+    public function itKeepsTheAnnotatedTypeWhenNativeDocumentationOnlyDescribes(): void
+    {
+        $source = <<<'TWIG'
+            {# @var Product[] $products Annotated products #}
+            {## Native products. ##}
+            {{ products }}
+            TWIG;
+
+        $definition = $this->parser->parse($source, 'test.twig');
+
+        $this->assertNotNull($definition);
+        $products = $definition->variables['products'];
+        $this->assertSame('Product[]', $products->type);
+        $this->assertTrue($products->required);
+        $this->assertSame('Native products.', $products->description);
+    }
+
+    #[Test]
+    public function itKeepsAnnotationsWhenNoNativeDocumentationExists(): void
+    {
+        $source = <<<'TWIG'
+            {# @var string $title Annotated title #}
+            {{ title }}
+            TWIG;
+
+        $definition = $this->parser->parse($source, 'test.twig');
+
+        $this->assertNotNull($definition);
+        $this->assertSame('Annotated title', $definition->variables['title']->description);
+        $this->assertSame([], $definition->blocks);
+        $this->assertSame([], $definition->macros);
+    }
+
+    #[Test]
+    public function itMergesBothSourcesForATemplateMixingAnnotationsAndNativeDocumentation(): void
+    {
+        $source = file_get_contents(__DIR__.'/../fixtures/native/mixed.twig');
+        $this->assertIsString($source);
+
+        $definition = $this->parser->parse($source, 'mixed.twig');
+
+        $this->assertNotNull($definition);
+        $this->assertSame('User profile page', $definition->description);
+        $this->assertSame(['username', 'age', 'unread_count'], array_keys($definition->variables));
+
+        // Annotated type, native description.
+        $username = $definition->variables['username'];
+        $this->assertSame('string', $username->type);
+        $this->assertTrue($username->required);
+        $this->assertSame('The name shown in the page heading.', $username->description);
+
+        // Annotation only.
+        $this->assertSame('int', $definition->variables['age']->type);
+        $this->assertSame('User\'s age in years', $definition->variables['age']->description);
+
+        // Native only.
+        $unread = $definition->variables['unread_count'];
+        $this->assertSame('number', $unread->type);
+        $this->assertSame('The number of unread messages.', $unread->description);
+    }
+
+    #[Test]
+    public function itFallsBackToAnnotationsWhenTheTemplateCannotBeParsed(): void
+    {
+        $source = <<<'TWIG'
+            {# @var string $title Page title #}
+            {% for item in %}
+            TWIG;
+
+        $definition = $this->parser->parse($source, 'test.twig');
+
+        $this->assertNotNull($definition);
+        $this->assertSame('string', $definition->variables['title']->type);
+    }
 }

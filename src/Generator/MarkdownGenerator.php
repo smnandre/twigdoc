@@ -30,29 +30,58 @@ final class MarkdownGenerator
 
         if (empty($definition->variables)) {
             $markdown .= "_No documented variables._\n";
+        } else {
+            $markdown .= "## Variables\n\n";
+            $markdown .= "| Variable | Type | Required | Description |\n";
+            $markdown .= "|----------|------|----------|-------------|\n";
 
-            return $markdown;
+            foreach ($definition->variables as $variable) {
+                $required = $variable->required ? 'Yes' : 'No';
+                $description = $variable->description ?? '-';
+                $type = $variable->type;
+
+                $markdown .= sprintf(
+                    "| `\$%s` | `%s` | %s | %s |\n",
+                    $variable->name,
+                    $type,
+                    $required,
+                    $this->inlineDocumentation($description)
+                );
+            }
         }
 
-        $markdown .= "## Variables\n\n";
-        $markdown .= "| Variable | Type | Required | Description |\n";
-        $markdown .= "|----------|------|----------|-------------|\n";
+        $markdown .= $this->generateDocumentationSection('Blocks', 'Block', $definition->blocks);
+        $markdown .= $this->generateDocumentationSection('Macros', 'Macro', $definition->macros);
 
-        foreach ($definition->variables as $variable) {
-            $required = $variable->required ? 'Yes' : 'No';
-            $description = $variable->description ?? '-';
-            $type = $variable->type;
+        return $markdown;
+    }
 
-            $markdown .= sprintf(
-                "| `\$%s` | `%s` | %s | %s |\n",
-                $variable->name,
-                $type,
-                $required,
-                $description
-            );
+    /**
+     * @param array<string, string> $documented
+     */
+    private function generateDocumentationSection(string $title, string $header, array $documented): string
+    {
+        if (empty($documented)) {
+            return '';
+        }
+
+        $markdown = "\n## {$title}\n\n";
+        $markdown .= "| {$header} | Description |\n";
+        $markdown .= "|-------|-------------|\n";
+
+        foreach ($documented as $name => $documentation) {
+            $markdown .= sprintf("| `%s` | %s |\n", $name, $this->inlineDocumentation($documentation));
         }
 
         return $markdown;
+    }
+
+    /**
+     * Documentation comments can span several lines; a table cell cannot.
+     */
+    private function inlineDocumentation(string $documentation): string
+    {
+        return str_replace("\n", ' ', $documentation);
     }
 
     /**

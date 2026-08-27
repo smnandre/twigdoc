@@ -17,11 +17,15 @@ final readonly class TemplateDefinition
 {
     /**
      * @param array<string, Variable> $variables
+     * @param array<string, string>   $blocks
+     * @param array<string, string>   $macros
      */
     public function __construct(
         public string $path,
         public array $variables = [],
         public ?string $description = null,
+        public array $blocks = [],
+        public array $macros = [],
     ) {
     }
 }

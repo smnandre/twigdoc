@@ -366,6 +366,53 @@ final class RuntimeValidatorTest extends TestCase
     }
 
     #[Test]
+    public function itAcceptsIntegersAndFloatsForTheTwigNumberType(): void
+    {
+        $definition = new TemplateDefinition(
+            'test.twig',
+            [
+                'score' => new Variable('score', 'number'),
+                'ratio' => new Variable('ratio', 'number'),
+            ]
+        );
+
+        $this->expectNotToPerformAssertions();
+        $this->validator->validate($definition, ['score' => 42, 'ratio' => 1.5]);
+    }
+
+    #[Test]
+    public function itRejectsANonNumberForTheTwigNumberType(): void
+    {
+        $definition = new TemplateDefinition(
+            'test.twig',
+            ['score' => new Variable('score', 'number')]
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('should be of type number but got string');
+
+        $this->validator->validate($definition, ['score' => 'forty two']);
+    }
+
+    #[Test]
+    public function itAcceptsTraversablesForTheTwigIterableType(): void
+    {
+        $definition = new TemplateDefinition(
+            'test.twig',
+            [
+                'rows' => new Variable('rows', 'iterable'),
+                'items' => new Variable('items', 'iterable'),
+            ]
+        );
+
+        $this->expectNotToPerformAssertions();
+        $this->validator->validate($definition, [
+            'rows' => ['a', 'b'],
+            'items' => new \ArrayIterator(['a']),
+        ]);
+    }
+
+    #[Test]
     public function itValidatesEmptyDefinition(): void
     {
         $definition = new TemplateDefinition('test.twig', []);

@@ -48,13 +48,12 @@ final class RuntimeValidator
 
         $value = $context[$name];
 
-        // Null is allowed for optional variables
-        if (null === $value && !$variable->required) {
-            return;
-        }
+        if (null === $value) {
+            // Null is allowed for optional variables, never for required ones.
+            if (!$variable->required) {
+                return;
+            }
 
-        // Null is not allowed for required variables
-        if (null === $value && $variable->required) {
             throw new \RuntimeException(sprintf('Required variable "$%s" (type: %s) is null in template "%s"', $name, $variable->type, $templatePath));
         }
 
@@ -82,6 +81,9 @@ final class RuntimeValidator
             'int', 'integer' => is_int($value),
             'float', 'double' => is_float($value),
             'bool', 'boolean' => is_bool($value),
+            // Type names used by the Twig "types" tag.
+            'number' => is_int($value) || is_float($value),
+            'iterable' => is_iterable($value),
             'array' => is_array($value),
             'object' => is_object($value),
             'mixed' => true,

@@ -162,4 +162,37 @@ final class MarkdownGeneratorTest extends TestCase
 
         $this->assertStringContainsString('| `$items` | `Product[]` | Yes | Product list |', $markdown);
     }
+
+    #[Test]
+    public function itRendersBlockAndMacroDocumentation(): void
+    {
+        $definition = new TemplateDefinition(
+            'templates/layout.twig',
+            [],
+            null,
+            ['content' => "Displays the main content.\nRendered between the header and the footer."],
+            ['input' => 'Renders an HTML input.'],
+        );
+
+        $markdown = $this->generator->generateTemplate($definition);
+
+        $this->assertStringContainsString('## Blocks', $markdown);
+        $this->assertStringContainsString('| `content` | Displays the main content. Rendered between the header and the footer. |', $markdown);
+        $this->assertStringContainsString('## Macros', $markdown);
+        $this->assertStringContainsString('| `input` | Renders an HTML input. |', $markdown);
+    }
+
+    #[Test]
+    public function itOmitsBlockAndMacroSectionsWhenThereIsNothingToShow(): void
+    {
+        $definition = new TemplateDefinition(
+            'templates/test.twig',
+            ['items' => new Variable('items', 'Product[]')]
+        );
+
+        $markdown = $this->generator->generateTemplate($definition);
+
+        $this->assertStringNotContainsString('## Blocks', $markdown);
+        $this->assertStringNotContainsString('## Macros', $markdown);
+    }
 }

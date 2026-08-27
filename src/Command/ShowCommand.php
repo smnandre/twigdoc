@@ -79,24 +79,47 @@ final class ShowCommand extends Command
 
         if (empty($definition->variables)) {
             $io->text('No documented variables');
+        } else {
+            $table = new Table($output);
+            $table->setHeaders(['Variable', 'Type', 'Required', 'Description']);
 
-            return Command::SUCCESS;
+            foreach ($definition->variables as $variable) {
+                $table->addRow([
+                    '$'.$variable->name,
+                    $variable->type,
+                    $variable->required ? 'Yes' : 'No',
+                    $variable->description ?? '-',
+                ]);
+            }
+
+            $table->render();
         }
 
-        $table = new Table($output);
-        $table->setHeaders(['Variable', 'Type', 'Required', 'Description']);
+        $this->renderDocumentation($output, $io, 'Blocks', 'Block', $definition->blocks);
+        $this->renderDocumentation($output, $io, 'Macros', 'Macro', $definition->macros);
 
-        foreach ($definition->variables as $variable) {
-            $table->addRow([
-                '$'.$variable->name,
-                $variable->type,
-                $variable->required ? 'Yes' : 'No',
-                $variable->description ?? '-',
-            ]);
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param array<string, string> $documented
+     */
+    private function renderDocumentation(OutputInterface $output, SymfonyStyle $io, string $title, string $header, array $documented): void
+    {
+        if (empty($documented)) {
+            return;
+        }
+
+        $io->newLine();
+        $io->section($title);
+
+        $table = new Table($output);
+        $table->setHeaders([$header, 'Description']);
+
+        foreach ($documented as $name => $documentation) {
+            $table->addRow([$name, $documentation]);
         }
 
         $table->render();
-
-        return Command::SUCCESS;
     }
 }

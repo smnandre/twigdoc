@@ -1,0 +1,8 @@
+{% types {
+    ## Whether the answer is correct.
+    is_correct: 'boolean',
+
+    ## The number of points awarded for the answer.
+    score?: 'number',
+} %}
+<p class="answer">{{ is_correct ? score : 0 }}</p>

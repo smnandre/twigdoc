@@ -44,5 +44,22 @@ final class TemplateDefinitionTest extends TestCase
         $this->assertSame('templates/empty.twig', $definition->path);
         $this->assertSame([], $definition->variables);
         $this->assertNull($definition->description);
+        $this->assertSame([], $definition->blocks);
+        $this->assertSame([], $definition->macros);
+    }
+
+    #[Test]
+    public function itExposesBlockAndMacroDocumentation(): void
+    {
+        $definition = new TemplateDefinition(
+            'templates/layout.twig',
+            [],
+            null,
+            ['content' => 'Renders the page body.'],
+            ['input' => 'Renders an HTML input.'],
+        );
+
+        $this->assertSame(['content' => 'Renders the page body.'], $definition->blocks);
+        $this->assertSame(['input' => 'Renders an HTML input.'], $definition->macros);
     }
 }

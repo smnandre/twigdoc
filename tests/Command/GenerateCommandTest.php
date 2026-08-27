@@ -426,34 +426,62 @@ final class GenerateCommandTest extends TestCase
     #[Test]
     public function itUsesDefaultPathsWhenNotSpecified(): void
     {
-        // Create templates directory with default name
-        $defaultTemplatesDir = getcwd().'/templates';
-        if (!is_dir($defaultTemplatesDir)) {
-            mkdir($defaultTemplatesDir);
-        }
+        // The default paths resolve against the current directory, which this repository also
+        // fills with a templates and a docs directory. Run from a scratch one instead.
+        $previousCwd = getcwd();
+        $this->assertIsString($previousCwd);
+        chdir($this->tempDir);
 
+        try {
+            file_put_contents(
+                $this->tempDir.'/templates/default.twig',
+                '{# @var string $test #}<p>{{ test }}</p>'
+            );
+
+            $command = new GenerateCommand();
+            $tester = new CommandTester($command);
+
+            $exitCode = $tester->execute([]);
+
+            $this->assertSame(Command::SUCCESS, $exitCode);
+            $this->assertFileExists($this->tempDir.'/docs/index.html');
+        } finally {
+            chdir($previousCwd);
+        }
+    }
+
+    #[Test]
+    public function itGeneratesDocumentationFromNativeDocumentationComments(): void
+    {
         file_put_contents(
-            $defaultTemplatesDir.'/default.twig',
-            '{# @var string $test #}<p>{{ test }}</p>'
+            $this->tempDir.'/templates/layout.twig',
+            <<<'TWIG'
+                {% types {
+                    ## The page title.
+                    title: 'string',
+                } %}
+                {## Renders the page body. ##}
+                {% block content %}{% endblock %}
+                TWIG
         );
 
         $command = new GenerateCommand();
         $tester = new CommandTester($command);
 
-        $exitCode = $tester->execute([]);
+        $exitCode = $tester->execute([
+            'templates' => $this->tempDir.'/templates',
+            '--output' => $this->tempDir.'/docs',
+            '--format' => 'markdown',
+        ]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
+        $this->assertStringContainsString('Documented 1 template(s)', $tester->getDisplay());
 
-        // Cleanup
-        if (file_exists($defaultTemplatesDir.'/default.twig')) {
-            unlink($defaultTemplatesDir.'/default.twig');
-        }
-        if (is_dir(getcwd().'/docs')) {
-            $this->removeDirectory(getcwd().'/docs');
-        }
-        if (is_dir($defaultTemplatesDir) && 2 === count(scandir($defaultTemplatesDir))) {
-            rmdir($defaultTemplatesDir);
-        }
+        $markdown = file_get_contents($this->tempDir.'/docs/layout.md');
+        $this->assertIsString($markdown);
+        $this->assertStringContainsString('| `$title` | `string` | Yes | The page title. |', $markdown);
+        $this->assertStringContainsString('## Blocks', $markdown);
+        $this->assertStringContainsString('| `content` | Renders the page body. |', $markdown);
     }
 
     #[Test]
@@ -465,7 +493,7 @@ final class GenerateCommandTest extends TestCase
 
         $result = $method->invoke($command, __DIR__.'/../fixtures/templates');
         $this->assertIsArray($result);
-        $this->assertContainsOnly('string', $result);
+        $this->assertContainsOnlyString($result);
         /** @var array<int, string> $result */
         $result = $result;
 
