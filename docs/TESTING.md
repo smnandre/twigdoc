@@ -1,6 +1,6 @@
 # Testing TwigDoc
 
-> Last updated: 2025-12-13
+> Last updated: 2026-08-27
 
 This document walks through the checks that keep TwigDoc healthy. Running all of them locally before opening a pull request is strongly recommended.
 
@@ -61,28 +61,49 @@ vendor/bin/phpstan analyse
 
 ---
 
-## 5. Manual Smoke Tests (Optional)
-
-Useful when working on the HTML/Markdown generators or documentation flow:
+## 5. Code Style with PHP CS Fixer
 
 ```bash
-# Generate HTML docs from fixtures
-vendor/bin/twigdoc generate tests/fixtures/templates --format=html --include-empty -vv
-open docs/index.html
+# Report what would change
+vendor/bin/php-cs-fixer fix --dry-run --diff
 
-# Generate Markdown docs
-vendor/bin/twigdoc generate tests/fixtures/templates --format=markdown --include-empty
+# Apply the fixes
+vendor/bin/php-cs-fixer fix
 ```
 
-Double-check the sidebar, search, and placeholder entries in the HTML SPA, and skim the Markdown files for formatting regressions.
+* Reads `.php-cs-fixer.dist.php`.
+* CI runs the dry run and fails on any diff, so apply the fixes before pushing.
 
 ---
 
-## 6. Pre-PR Checklist
+## 6. Manual Smoke Tests (Optional)
+
+Useful when working on the HTML/Markdown generators or documentation flow:
+
+Always pass `--output`. Without it the command writes to `docs/`, which holds this documentation.
+
+```bash
+# Generate HTML docs from fixtures
+vendor/bin/twigdoc generate tests/fixtures/templates --output=build/docs --format=html --include-empty -vv
+open build/docs/index.html
+
+# Generate Markdown docs
+vendor/bin/twigdoc generate tests/fixtures/templates --output=build/docs --format=markdown --include-empty
+
+# Native documentation comments (Twig 3.29)
+vendor/bin/twigdoc show tests/fixtures/native/mixed.twig
+```
+
+Double-check the sidebar, search, and placeholder entries in the HTML SPA, and skim the Markdown files for formatting regressions. `tests/fixtures/native/` covers the native documentation comments: block and macro `{## ... ##}`, inline `##` in `{% types %}`, consecutive comments, a template mixing both sources, and one Twig cannot parse.
+
+---
+
+## 7. Pre-PR Checklist
 
 - [ ] `composer install`
 - [ ] `vendor/bin/phpunit`
 - [ ] `vendor/bin/phpstan analyse`
+- [ ] `vendor/bin/php-cs-fixer fix --dry-run --diff`
 - [ ] (Optional) Coverage report or manual doc generation
 - [ ] README / docs updated if behaviour changed
 

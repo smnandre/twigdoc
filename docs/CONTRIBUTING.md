@@ -36,9 +36,11 @@ Before marking a PR ready for review:
 
 - [ ] Tests pass locally (`vendor/bin/phpunit`).
 - [ ] Static analysis passes (`vendor/bin/phpstan analyse`).
+- [ ] Code style is clean (`vendor/bin/php-cs-fixer fix --dry-run --diff`).
 - [ ] Documentation reflects the change (README/TESTING/CHANGELOG/etc.).
 - [ ] Added or updated tests cover the behaviour change.
-- [ ] No stray debug artifacts (`docs/`, `build/coverage/`, temporary files).
+- [ ] No stray debug artifacts (`build/`, temporary files). `docs/` holds this documentation, so point
+      `twigdoc generate` elsewhere with `--output`.
 
 Include a concise summary of the change, why it’s needed, and any follow-up work. Screenshots or terminal output are welcome for CLI/HTML improvements.
 
@@ -56,8 +58,8 @@ If you hit a bug or have a feature request:
 
 ## Coding Standards
 
-* PHP 8.4+ strict typing (`declare(strict_types=1);`).
-* Follow the existing code style; run `phpcbf` or your editor formatter if configured.
+* PHP 8.3+ strict typing (`declare(strict_types=1);`), matching the `php` constraint in `composer.json`.
+* Follow the existing code style; run `vendor/bin/php-cs-fixer fix` before pushing.
 * Prefer small, well-named methods and early returns.
 * Tests live under `tests/` mirroring the `src/` structure.
 
