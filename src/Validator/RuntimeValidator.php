@@ -54,7 +54,7 @@ final class RuntimeValidator
         }
 
         // Null is not allowed for required variables
-        if (null === $value && $variable->required) {
+        if (null === $value) {
             throw new \RuntimeException(sprintf('Required variable "$%s" (type: %s) is null in template "%s"', $name, $variable->type, $templatePath));
         }
 

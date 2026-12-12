@@ -83,9 +83,9 @@ final class HtmlGeneratorTest extends TestCase
 
         // Extract JSON to verify structure
         preg_match('/window\.TWIGDOC_DATA = (.*);/s', $jsContent, $matches);
-        $this->assertNotEmpty($matches, 'Could not find JSON payload in JS file');
+        $json = $matches[1] ?? $this->fail('Could not find JSON payload in JS file');
 
-        $data = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
+        $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
         $this->assertIsArray($data);
         /** @var array<int, array{path: string, description: string|null, variables: array<int, array{name: string, type: string, required: bool, description: string|null}>}> $data */
         $data = $data;
