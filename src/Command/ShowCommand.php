@@ -25,8 +25,6 @@ use TwigDoc\Parser\AnnotationParser;
 #[AsCommand('show')]
 final class ShowCommand extends Command
 {
-    protected static string $defaultName = 'show';
-
     private readonly AnnotationParser $parser;
 
     public function __construct()
