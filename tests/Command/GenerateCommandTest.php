@@ -426,33 +426,21 @@ final class GenerateCommandTest extends TestCase
     #[Test]
     public function itUsesDefaultPathsWhenNotSpecified(): void
     {
-        // Create templates directory with default name
-        $defaultTemplatesDir = getcwd().'/templates';
-        if (!is_dir($defaultTemplatesDir)) {
-            mkdir($defaultTemplatesDir);
-        }
+        // The defaults are relative to the working directory: run from the temp dir, so the
+        // command writes its docs/ there and never into the repository's own docs/.
+        $workingDir = getcwd();
+        $this->assertIsString($workingDir);
+        chdir($this->tempDir);
 
-        file_put_contents(
-            $defaultTemplatesDir.'/default.twig',
-            '{# @var string $test #}<p>{{ test }}</p>'
-        );
+        try {
+            file_put_contents('templates/default.twig', '{# @var string $test #}<p>{{ test }}</p>');
 
-        $command = new GenerateCommand();
-        $tester = new CommandTester($command);
+            $tester = new CommandTester(new GenerateCommand());
 
-        $exitCode = $tester->execute([]);
-
-        $this->assertSame(Command::SUCCESS, $exitCode);
-
-        // Cleanup
-        if (file_exists($defaultTemplatesDir.'/default.twig')) {
-            unlink($defaultTemplatesDir.'/default.twig');
-        }
-        if (is_dir(getcwd().'/docs')) {
-            $this->removeDirectory(getcwd().'/docs');
-        }
-        if (is_dir($defaultTemplatesDir) && 2 === count(scandir($defaultTemplatesDir))) {
-            rmdir($defaultTemplatesDir);
+            $this->assertSame(Command::SUCCESS, $tester->execute([]));
+            $this->assertFileExists($this->tempDir.'/docs/index.html');
+        } finally {
+            chdir($workingDir);
         }
     }
 
@@ -465,7 +453,7 @@ final class GenerateCommandTest extends TestCase
 
         $result = $method->invoke($command, __DIR__.'/../fixtures/templates');
         $this->assertIsArray($result);
-        $this->assertContainsOnly('string', $result);
+        $this->assertContainsOnlyString($result);
         /** @var array<int, string> $result */
         $result = $result;
 
