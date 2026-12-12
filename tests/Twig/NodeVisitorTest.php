@@ -18,7 +18,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
-use Twig\Node\BodyNode;
 use Twig\Node\ModuleNode;
 use Twig\Node\Node;
 use Twig\Source;
@@ -68,7 +67,7 @@ final class NodeVisitorTest extends TestCase
     public function itIgnoresModuleNodeWithoutSourceContext(): void
     {
         $source = new Source('{# noop #}', 'empty.twig');
-        $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);
+        $moduleNode = $this->parse($source);
 
         $property = new \ReflectionProperty(Node::class, 'sourceContext');
         $property->setValue($moduleNode, null);
@@ -83,7 +82,7 @@ final class NodeVisitorTest extends TestCase
     public function itProcessesModuleNodeWithDocumentation(): void
     {
         $source = new Source('{# @var string $name #}<h1>{{ name }}</h1>', 'test.twig');
-        $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);
+        $moduleNode = $this->parse($source);
 
         $result = $this->visitor->enterNode($moduleNode, $this->env);
 
@@ -99,11 +98,18 @@ final class NodeVisitorTest extends TestCase
     public function itHandlesModuleNodeWithoutDocumentation(): void
     {
         $source = new Source('<h1>No documentation</h1>', 'test.twig');
-        $moduleNode = new ModuleNode(new BodyNode(), null, new Node(), new Node(), new Node(), null, $source);
+        $moduleNode = $this->parse($source);
 
         $result = $this->visitor->enterNode($moduleNode, $this->env);
 
         $this->assertSame($moduleNode, $result);
         $this->assertFalse($moduleNode->hasAttribute('twigdoc_definition'));
+    }
+
+    private function parse(Source $source): ModuleNode
+    {
+        $twig = new Environment(new ArrayLoader());
+
+        return $twig->parse($twig->tokenize($source));
     }
 }
